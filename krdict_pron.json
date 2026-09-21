@@ -22213,5 +22213,57 @@
   "pron": "",
   "target_code": "",
   "notfound": true
+ },
+ "e6069bea21b29e473ddb906855a9512a": {
+  "word": "오토바이",
+  "pron": "",
+  "target_code": "68235"
+ },
+ "117be509b32c50657a3588f2314fc10c": {
+  "word": "버스 정류장",
+  "pron": "",
+  "target_code": "58488"
+ },
+ "2c377e037d49dee3e6054b34e8d4bd1a": {
+  "word": "인천항 터미널",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "145b0a11f0d138bd566fe547f42a2b51": {
+  "word": "김포공항",
+  "pron": "",
+  "target_code": "68276"
+ },
+ "d7fad5a196a6e0e5f0272f2c436dafdd": {
+  "word": "신촌역",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "510543373537d7ccac6df2325f858962": {
+  "word": "돕다",
+  "pron": "돕ː따",
+  "target_code": "17203"
+ },
+ "5afc1ef1b4b99c28ec253a5b85865f91": {
+  "word": "지하철역",
+  "pron": "지하철력",
+  "target_code": "77822"
+ },
+ "5322a4c0f2837737ecf83b4e522bcbcf": {
+  "word": "가위바위보",
+  "pron": "가위바위보",
+  "target_code": "16347"
+ },
+ "bc2d5fa45e534dc332784220a54a987b": {
+  "word": "기차역",
+  "pron": "기차역",
+  "target_code": "38193"
+ },
+ "b522ba72e071f7b94dd27befb994c2b0": {
+  "word": "서울역",
+  "pron": "서울력",
+  "target_code": "69052"
  }
 }
