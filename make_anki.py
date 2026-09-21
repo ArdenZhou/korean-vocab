@@ -12,9 +12,13 @@
     python3 make_anki.py --no-audio           # 不打包发音
     python3 make_anki.py --dedup              # 去掉重复卡（默认保留，与网页一致）
 
-默认不去重：教材里跨课重复的词各出一张卡，与网页端条目一一对应（718 条）。
+默认不去重：教材里跨课重复的词各出一张卡，与网页端条目一一对应（当前 718 条）。
 --dedup 按「词形+释义+词性」三者全同才算重复，保留最早出现的那一课——
 同一个词的不同义项（如 배 梨/肚子/船、이 二/牙、반 班/半）不会被误删。
+注意 --dedup 只在同一本教材内生效（--book all 时两本教材之间不合并）。
+
+卡片身份 = 全部字段的哈希（genanki 默认），发音字段变了也算另一张卡：
+补齐 krdict 真人发音、或把 Yuna 发音换掉，该词会被 Anki 当成新卡（旧卡不会消失）。
 
 注意：Anki 导入是「只增不删」。已导入的重复笔记不会因换包而消失，
 需在浏览窗口手动清理。
@@ -28,6 +32,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 import genanki
 
@@ -220,7 +225,7 @@ def main():
                     help="卡片方向（默认 both 双向）")
     ap.add_argument("--no-audio", action="store_true", help="不打包真人发音")
     ap.add_argument("--dedup", action="store_true",
-                    help="去掉重复卡（「词形+释义+词性」全同才算重复，保留最早课次；默认不去重）")
+                    help="去掉重复卡（同一教材内「词形+释义+词性」全同才算重复，保留最早课次；默认不去重）")
     ap.add_argument("--out", default=None, help="输出文件名")
     args = ap.parse_args()
 
@@ -346,6 +351,19 @@ def main():
     if media_files:
         total_media = sum(os.path.getsize(p) for p in media_files) / 1024 / 1024
         print("  音频原始体积: %.1f MB（已压缩进包）" % total_media)
+
+    # GUID = 全部字段的哈希，字段逐字相同的条目在 Anki 里就是同一张卡，
+    # 导入时会被自动合并（不去重时可能发生，如 单词.csv 里重复录入的行）。
+    guid_count = Counter(n.guid for d in decks for n in d.notes)
+    merged = sum(c - 1 for c in guid_count.values() if c > 1)
+    if merged:
+        real_notes = stats["notes"] - merged
+        real_cards = real_notes * (2 if args.direction == "both" else 1)
+        print("  ⚠ 有 %d 条内容完全相同的重复条目（字段逐字一样）" % merged)
+        print("    Anki 会当成同一张卡自动合并 → 实际入库: %d 笔记 / %d 张卡"
+              % (real_notes, real_cards))
+        print("    要分开保留，请在 单词.csv 里把重复项的解释或词性改得不一样")
+
     print("\n  牌组列表:")
     for name, cnt in stats["docs"]:
         print("    %s  (%d 词)" % (name, cnt))
