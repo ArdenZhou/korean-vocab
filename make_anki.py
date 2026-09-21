@@ -10,8 +10,16 @@
     python3 make_anki.py --direction forward  # 只生成 韩→中
     python3 make_anki.py --direction reverse  # 只生成 中→韩
     python3 make_anki.py --no-audio           # 不打包发音
+    python3 make_anki.py --dedup              # 去掉重复卡（默认保留，与网页一致）
 
-发音来源：krdict 官方真人 mp3 优先，Yuna m4a 兜底（本项目中 668/668 词均有真人发音）
+默认不去重：教材里跨课重复的词各出一张卡，与网页端条目一一对应（718 条）。
+--dedup 按「词形+释义+词性」三者全同才算重复，保留最早出现的那一课——
+同一个词的不同义项（如 배 梨/肚子/船、이 二/牙、반 班/半）不会被误删。
+
+注意：Anki 导入是「只增不删」。已导入的重复笔记不会因换包而消失，
+需在浏览窗口手动清理。
+
+发音来源：krdict 官方真人 mp3 优先，Yuna m4a 兜底
 """
 
 import argparse
@@ -211,6 +219,8 @@ def main():
                     choices=["forward", "reverse", "both"],
                     help="卡片方向（默认 both 双向）")
     ap.add_argument("--no-audio", action="store_true", help="不打包真人发音")
+    ap.add_argument("--dedup", action="store_true",
+                    help="去掉重复卡（「词形+释义+词性」全同才算重复，保留最早课次；默认不去重）")
     ap.add_argument("--out", default=None, help="输出文件名")
     args = ap.parse_args()
 
@@ -226,11 +236,12 @@ def main():
     decks = []
     media_files = []
     media_seen = set()
-    stats = {"words": 0, "notes": 0, "audio": 0, "no_audio": 0, "docs": []}
+    stats = {"words": 0, "notes": 0, "audio": 0, "no_audio": 0, "dups": 0,
+             "docs": []}
 
     for book in selected:
         book_name = book["name"]
-        book_id = book["id"]
+        seen_words = set()  # --dedup：同一教材内，内容全同的卡只保留最早出现的那一课
         # 按 (册, 课) 分组
         groups = {}
         for w in book["words"]:
@@ -249,13 +260,20 @@ def main():
                 lesson_label = "第%d册 第%d课" % (vol, les)
 
             deck = genanki.Deck(stable_id("deck::" + deck_name), deck_name)
-            stats["docs"].append((deck_name, len(words)))
 
             for w in words:
                 word = clean(w.get("word"))
                 meaning = clean(w.get("explain"))
                 if not word:
                     continue
+                # 去重键取「词形+释义+词性」：只删完全重复的卡，
+                # 同形异义词（배 梨/肚子/船、이 二/牙…）词性或释义不同，会全部保留。
+                if args.dedup:
+                    key = (word, meaning, clean(w.get("pos")))
+                    if key in seen_words:
+                        stats["dups"] += 1
+                        continue
+                    seen_words.add(key)
                 stats["words"] += 1
 
                 # 发音
@@ -294,6 +312,7 @@ def main():
 
             if deck.notes:
                 decks.append(deck)
+                stats["docs"].append((deck_name, len(deck.notes)))
 
     if not decks:
         sys.exit("✗ 没有生成任何卡片")
@@ -322,6 +341,8 @@ def main():
     print("  真人发音: %d 个" % stats["audio"])
     if stats["no_audio"]:
         print("  ⚠ 无发音: %d 个" % stats["no_audio"])
+    if stats["dups"]:
+        print("  已去重（跨课重复词）: %d 个" % stats["dups"])
     if media_files:
         total_media = sum(os.path.getsize(p) for p in media_files) / 1024 / 1024
         print("  音频原始体积: %.1f MB（已压缩进包）" % total_media)
