@@ -22265,5 +22265,414 @@
   "word": "서울역",
   "pron": "서울력",
   "target_code": "69052"
+ },
+ "8ae89ec232d83d9fa6f847412e50e7c9": {
+  "word": "주말 잘 보내다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "95c9883084f7a3f29112650c9a5041b0": {
+  "word": "스커트",
+  "pron": "",
+  "target_code": "65054"
+ },
+ "afa32e6eb7c6482718cd145f563c5dd0": {
+  "word": "높다",
+  "pron": "놉따",
+  "target_code": "64523"
+ },
+ "6c0cba014751584303a929d60f13321d": {
+  "word": "강남",
+  "pron": "강남",
+  "target_code": "14853"
+ },
+ "ef3713be0e0bbd468f8e11922f85a016": {
+  "word": "낮다",
+  "pron": "낟따",
+  "target_code": "58155"
+ },
+ "bbfaee548ee670bbf0b1204437e382de": {
+  "word": "졸다",
+  "pron": "졸ː다",
+  "target_code": "63501"
+ },
+ "9d8f459eed9188a973ed6a52d732e909": {
+  "word": "불편하다",
+  "pron": "불편하다",
+  "target_code": "71049"
+ },
+ "92772a1c6a9a544234b9ab15e9753e4f": {
+  "word": "갈다",
+  "pron": "갈다",
+  "target_code": "59937"
+ },
+ "89db777ce132f873ab62467af7ab0f3a": {
+  "word": "날다",
+  "pron": "날다",
+  "target_code": "61530"
+ },
+ "aeb4b694300decb35495f639d4ce6dcc": {
+  "word": "벌다",
+  "pron": "벌ː다",
+  "target_code": "59096"
+ },
+ "4546a97a18b7ef7563706c3beef98eaa": {
+  "word": "물다",
+  "pron": "물다",
+  "target_code": "62322"
+ },
+ "5655fb7caf745ce3818eba56df523c0f": {
+  "word": "체격이 좋다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "a8d754d2fb9e0b2eece814a47f70e42c": {
+  "word": "~호선",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "b463db5fc9da3efe409c53a055d478bc": {
+  "word": "미니스커트",
+  "pron": "",
+  "target_code": "57727"
+ },
+ "d3cc5e97e5282574a5fc21cab0e31000": {
+  "word": "마스크",
+  "pron": "",
+  "target_code": "54330"
+ },
+ "053013f89180d61c2b7c150d179185d5": {
+  "word": "어떤",
+  "pron": "어떤",
+  "target_code": "17185"
+ },
+ "2cbfece20850913f45df2f94f8b7742e": {
+  "word": "스타일",
+  "pron": "",
+  "target_code": "65068"
+ },
+ "48cc5bffffbacb115948112b21164558": {
+  "word": "한번",
+  "pron": "한번",
+  "target_code": "57336"
+ },
+ "2cc02e22d67e7c3548e91a110987b51e": {
+  "word": "소개",
+  "pron": "소개",
+  "target_code": "64301"
+ },
+ "7cbab4f8dd3b6254639944d14196eeb6": {
+  "word": "막걸리",
+  "pron": "막껄리",
+  "target_code": "15754"
+ },
+ "644b8c41dccf9ffb73d07583bbc10a21": {
+  "word": "화이트데이",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "c4157a3f08481f4ed255547262e5d326": {
+  "word": "밸런타인데이",
+  "pron": "",
+  "target_code": "58627"
+ },
+ "40c7b9ea4ba81a7744bd3ceea63685d7": {
+  "word": "단순하다",
+  "pron": "단순하다",
+  "target_code": "42213"
+ },
+ "46003925b8c3588f5c5fc5ba48afbc40": {
+  "word": "모르겠어요.",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "02a3a1cef5efef5be1f05d1b58de6f6c": {
+  "word": "비행기 표를 예매하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "13b72a63a3e6c9e41f41cf098c7709e4": {
+  "word": "돈을 바꾸다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "b9c77e1fe9bed1e4c49164181338594d": {
+  "word": "여권을 만들다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "298f33b3ca9709cd75e729e91908da80": {
+  "word": "호텔을 예약하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "5e553b05dc8b5af823253db6812ba725": {
+  "word": "가지다",
+  "pron": "가지다",
+  "target_code": "65234"
+ },
+ "2e5cd8efc812b1cb176338959fa4af87": {
+  "word": "기쁘다",
+  "pron": "기쁘다",
+  "target_code": "40078"
+ },
+ "83ed3c0901dd9e5c0410a4115fa1b0e1": {
+  "word": "시험을 보다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "247fda3c1f8b56855ea4f2887f1dc4b0": {
+  "word": "마음",
+  "pron": "마음",
+  "target_code": "20911"
+ },
+ "0190c9933e3bdd8ec1cf8b7b09e450b0": {
+  "word": "경치가 아름답다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "9f5f714c2d41a30e8f8dcedd4a912fcd": {
+  "word": "구경거리 많다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "e43caae9ff375d66a96750afc537456f": {
+  "word": "맛있는 음식이 많다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "22949fbdc054c3dfb11eee0c48db4bd3": {
+  "word": "여행하다",
+  "pron": "여행하다",
+  "target_code": "30209"
+ },
+ "73de593f56ca96afdc96676d493570dd": {
+  "word": "물건 값이 싸다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "e720b47d57ef51e18dbd35ba3ac5ce49": {
+  "word": "사람도 없고 조용하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "7b69c4cd9ecc911afbc1bd69a4272745": {
+  "word": "프러포즈",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "87c10373b6e17cc9ed19a34a40f1190b": {
+  "word": "안동",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "901e0fb59c30589e7e397bb2bf59b049": {
+  "word": "찜닭",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "cf9c740e717b8424dc61135ff8e3f4a6": {
+  "word": "평창",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "b6b17a8f8721003cf63bcb9d93560f10": {
+  "word": "전주",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "ffc1ec1de47b65664c81452023806b9a": {
+  "word": "야구 경기",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "a333b5553445b8da10cef9c65cdb608e": {
+  "word": "야구장",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "d9e892b558995f863d26eff274c952f0": {
+  "word": "말",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "93616e9624f9c5ab5043293379d21eb6": {
+  "word": "어젯밤",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "fca4100fcc4b8b198e796daba4a54716": {
+  "word": "그렇군요",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "aa09b57e9791be05d725f32a9dde641f": {
+  "word": "남이섬",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "086a62d6154908c30ec41b951283b040": {
+  "word": "삼악산",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "a42c2363f3dfa2de7ce86fd97b4d95a6": {
+  "word": "막국수",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "f765cf57e01b3437ab71bfc0b14a340d": {
+  "word": "질문",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "bdefe6ee9b8712c5e0c239ae5785fdd2": {
+  "word": "계획하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "af6122f5f675c18281efc373db3862dd": {
+  "word": "식사하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "0bdfad1917051ba96935b23ea013ec5f": {
+  "word": "연락하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "41ae49af0d1cddc020fd8230c9f1a737": {
+  "word": "축하하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "1176baf6ab9c7b29d3b2f99c5640de1a": {
+  "word": "점수",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "d4702f5f4b82e3432bd9b84cc7b31c72": {
+  "word": "늦게",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "5a62418efd36ddd2e0c3c16413c4d60f": {
+  "word": "열심히",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "42d42c6b259cf33d9352cb3a5f8dddb1": {
+  "word": "별일",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "d830adf6aa996ed1192125c4cdc00e20": {
+  "word": "사 가다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "37d78337087adb2a2c7c21f41e08c07e": {
+  "word": "이사(를) 하다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "8305c7254e1feb71be524014732380b5": {
+  "word": "팝콘",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "4b3c2ebb89f074cfd86ed59a6260db21": {
+  "word": "춤(을) 추다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "4d61223ab9006991b420bf8005caa138": {
+  "word": "아니에요.",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "19b0d16722fe31128295b592ce8813b5": {
+  "word": "추다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "560ec5dda00b009dbfd52ded9b5e64fe": {
+  "word": "시간을 보내다",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "c8926b6fbfb8cf67723816771f9bb911": {
+  "word": "이메일 주소",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "1b69ad35e5f3c532617f88494d753cae": {
+  "word": "답장",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "11721f99845cb740f52ed90cbd79a4dc": {
+  "word": "몰라요.",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "94bfc5ca9b4cba4f233365305e41ec51": {
+  "word": "함께",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
+ },
+ "d05c1a18d9c8f408a9287167c933cea6": {
+  "word": "놀이",
+  "pron": "",
+  "target_code": "",
+  "notfound": true
  }
 }
