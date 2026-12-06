@@ -362,7 +362,7 @@ body.book-mode > h1 { display: none; }
   align-items: center;
   gap: 8px;
   padding: 10px 8px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line);
 }
 .pl-track:last-child { border-bottom: 0; }
 .pl-track .no { flex: 0 0 26px; font-size: 0.78rem; color: var(--muted-2); text-align: right; }
@@ -370,29 +370,42 @@ body.book-mode > h1 { display: none; }
 .pl-track .lb { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-track .mt { font-size: 0.7rem; color: var(--muted-2); margin-top: 1px; }
 .pl-track .pill { font-size: 0.62rem; padding: 1px 6px; border-radius: 8px; background: var(--pill); color: var(--muted); }
-.pl-track.active { background: var(--accent-tint-strong); border-radius: 8px; }
+.pl-track.active { background: var(--accent-tint-strong); border-radius: 8px; box-shadow: inset 3px 0 0 var(--accent); }
 .pl-track.active .lb { color: var(--accent); }
 .pl-track .dl-mark { color: var(--success); font-size: 0.68rem; }
 
 /* 听音页：按需展开当前段原文 */
-.pl-text-toggle-wrap { padding: 4px 8px 6px; }
+.pl-text-toggle-wrap { padding: 2px 8px 4px; }
 .pl-text-toggle {
-  width: 100%;
-  padding: 7px 10px;
-  font-size: 0.78rem;
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  padding: 4px 8px;
+  font-size: 0.76rem;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  font-weight: 600;
 }
-.pl-text { border-top: 1px dashed var(--line); padding: 8px 8px 2px; }
+.pl-text {
+  margin: 4px 0 8px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--field);
+  padding: 10px 10px 4px;
+}
 .pl-text-title {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 0.76rem;
   color: var(--accent);
-  margin: 2px 0 6px;
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
 }
 .pl-text-title-label {
   flex: 1;
@@ -419,12 +432,14 @@ body.book-mode > h1 { display: none; }
 .pl-text-group {
   font-size: 0.76rem;
   color: var(--accent);
-  border-left: 2px solid var(--accent);
-  padding-left: 6px;
-  margin: 8px 0 4px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-tint-soft);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: 10px 0 6px;
 }
 .pl-text-marker { font-size: 0.72rem; color: var(--info); margin: 6px 0 2px; }
-.pl-text-line { padding: 4px 0; border-bottom: 1px solid var(--line-soft); }
+.pl-text-line { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .pl-text-line:last-child { border-bottom: 0; }
 .pl-text-cn { font-size: 0.74rem; color: var(--muted); line-height: 1.4; white-space: pre-line; }
 .pl-text-ko {
@@ -436,7 +451,14 @@ body.book-mode > h1 { display: none; }
 }
 .pl-text.mode-ko .pl-text-ko { font-size: 1rem; }
 .pl-text.mode-cn .pl-text-cn { font-size: 0.9rem; color: var(--ink); }
-.pl-text-note { padding: 8px 8px 4px; font-size: 0.76rem; color: var(--muted); }
+.pl-text-note {
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
 
 /* 背诵 */
 .bk-progress { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
@@ -509,7 +531,7 @@ body.book-mode > h1 { display: none; }
 
 /* 配色：右上角小按钮 + 弹出选择 */
 #themeBtn {
-  position: fixed;
+  position: absolute;
   top: calc(10px + env(safe-area-inset-top));
   right: calc(10px + env(safe-area-inset-right));
   z-index: 130;
@@ -525,7 +547,7 @@ body.book-mode > h1 { display: none; }
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 #themePop {
-  position: fixed;
+  position: absolute;
   top: calc(54px + env(safe-area-inset-top));
   right: calc(10px + env(safe-area-inset-right));
   z-index: 131;

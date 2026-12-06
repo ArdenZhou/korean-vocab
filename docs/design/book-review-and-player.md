@@ -131,6 +131,8 @@ BOOK_TEXT = {
 
 当前段在原位提供「展开原文 / 收起原文」，默认收起；`state.playerTextOpen` 在切段时保留。原文取音轨 `si` 对应的 `lesson.sections[si]`：若音轨 `label` 与板块内某个 `group` 归一化后相等，只显示该组，否则显示整段。补充音轨（`si = -1`）显示「本段是补充音频，没有对应课文」。不做句级时间戳。
 
+展开区用独立内卡：边框 + 左侧强调线 + 实线行分隔；展开/收起是行内小链接，不是整条灰条。音轨行之间用实线分隔，活动行左侧加强调线。
+
 展开区提供 韩文 / 中文 / 韩中 三档，`state.textMode` 存 `hangeul_book_text_v1`（`ko` / `cn` / `both`），默认 `both`；韩中档先渲染韩文再渲染中文，中文档把中文放大为主文字。该键只存本机，不进入 Gist 同步。
 
 ### 4.6 下载管理
@@ -143,7 +145,7 @@ BOOK_TEXT = {
 - `ended` 事件推进到下一段；`timeupdate` 只更新界面，不驱动播放。
 - 复用同一个 audio 实例，切换时只改 `src`，不重建元素。
 - `navigator.mediaSession.metadata` 写入课次与段名；注册 `play / pause / previoustrack / nexttrack / seekto`；在 `play` / `pause` 事件里同步 `playbackState`。
-- 倍速通过 `audio.playbackRate` 设置。
+- 倍速通过 `audio.playbackRate` 设置，循环档为 0.5× / 0.75× / 1× / 1.25×。
 - 每约 1.5 秒与 `pause`、切后台时写入 `hangeul_player_v1`；重开时恢复上次位置（不自动播放）。
 - 外放音量不为 0；安卓省电策略可能终止后台进程，界面提示将 App 添加到主屏幕并允许后台活动。
 
@@ -196,7 +198,7 @@ BOOK_TEXT = {
 | 7 | 旅行 | 8 | #F9F2EF / #F98C53 / #3A2E2A |
 
 - `book.css` 顶部定义 `:root`（奶油）与 `html[data-theme="1"…"7"]` 的语义 token；业务 CSS 只引用 token，不再写死颜色。
-- `book.js` 的 `THEME_LIST` 提供名称与三色圆点；入口固定右上角 38px 的 🎨 按钮，点开 196px 的 8 色弹出层，选完自动收起；点选写入 `hangeul_theme_v1`，并同步 `<meta name="theme-color">`。
+- `book.js` 的 `THEME_LIST` 提供名称与三色圆点；入口为页面右上角 38px 的 🎨 按钮（绝对定位，随内容滚动，不覆盖原文/模式按钮），点开 196px 的 8 色弹出层，选完自动收起；点选写入 `hangeul_theme_v1`，并同步 `<meta name="theme-color">`。
 - 播放器、迷你条与轻提示保留深色卡，形成参考图里的「深色设备卡」层次；其余页面跟随主题。
 - 对比度：正文/卡片文字 ≥ 11.24，主按钮/选中态 ≥ 5.02；清爽主题的播放键改用深绿图标，避免绿底白字 2.57 的低对比。
 - 390px 下课本/单词/听音/背诵/听写 `scrollWidth=390`；弹出层 4 列 × 2 行，切换后不刷新页面。

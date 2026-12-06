@@ -1350,7 +1350,7 @@
       if (dur > 0) audio.currentTime = this.value / 1000 * dur;
     });
     $("plSpeed").addEventListener("click", function () {
-      var opts = [0.75, 1, 1.25];
+      var opts = [0.5, 0.75, 1, 1.25];
       var i = opts.indexOf(P.rate);
       P.rate = opts[(i + 1) % opts.length];
       audio.playbackRate = P.rate;
