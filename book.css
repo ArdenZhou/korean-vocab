@@ -122,7 +122,7 @@ html[data-theme="7"] {
 
 body.has-tabbar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 body.has-tabbar.has-mini { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
-body.has-tabbar.has-dock { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+body.has-tabbar.has-playerbar { padding-bottom: calc(220px + env(safe-area-inset-bottom)); }
 body.book-mode > h1 { display: none; }
 
 /* 正在播放的迷你条 */
@@ -155,45 +155,66 @@ body.book-mode > h1 { display: none; }
   border-radius: 8px;
 }
 
-/* 听音页：播放器滚出视口后的底部小控制条 */
-#playerDock {
+/* 听音页：底部固定播放条（文章选择在上方） */
+#playerBar {
   position: fixed;
-  left: 8px;
-  right: 8px;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: calc(74px + env(safe-area-inset-bottom));
   z-index: 61;
+  width: min(560px, calc(100% - 16px));
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
   background: var(--overlay);
   border: 1px solid var(--player-line);
   border-radius: 12px;
-  padding: 8px 10px;
+  padding: 6px 8px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
-#playerDock.hidden { display: none; }
-#dockPlay {
-  flex: 0 0 auto;
+#playerBar.hidden { display: none; }
+.pb-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#plTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--player-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pb-time { font-size: 0.64rem; color: var(--player-muted); white-space: nowrap; }
+.pb-sub {
+  font-size: 0.62rem;
+  line-height: 1.1;
+  color: var(--player-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#plSeek { width: 100%; accent-color: var(--accent-bg); margin: 0; }
+.pb-controls { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+#playerBar .pb-opt,
+#playerBar .pb-side,
+#playerBar .pb-play {
+  background: var(--player-control);
+  border: 1px solid var(--player-line);
+  color: var(--player-text);
+}
+#playerBar .pb-opt { font-size: 0.64rem; padding: 3px 5px; border-radius: 8px; white-space: nowrap; }
+#playerBar .pb-side { width: 30px; height: 30px; border-radius: 50%; padding: 0; font-size: 0.82rem; }
+#playerBar .pb-play {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   padding: 0;
-  background: var(--player-control);
-  border: 1px solid var(--player-line);
-  color: var(--player-text);
   font-size: 1rem;
+  background: var(--accent-bg);
+  border-color: var(--accent-bg);
+  color: var(--on-accent);
 }
-.dock-body { flex: 1; min-width: 0; }
-.dock-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.68rem;
-  color: var(--player-muted);
-}
-#dockLabel { color: var(--player-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#dockTime { white-space: nowrap; }
-#dockSeek { width: 100%; accent-color: var(--accent-bg); margin: 2px 0 0; }
+#playerBar .pb-opt.on { border-color: var(--accent-bg); color: var(--accent-bg); }
 
 /* 轻提示 */
 .bk-toast {

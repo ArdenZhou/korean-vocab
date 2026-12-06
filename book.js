@@ -302,14 +302,14 @@
     var list = tracksFor(P.lesson);
     var idx = 0;
     for (var i = 0; i < list.length; i++) if (list[i].seq === P.seq) idx = i;
-    if ($("plLessonBadge")) {
-      $("plLessonBadge").textContent = (P.lesson ? "第 " + P.lesson + " 课" : "预备 / 附录");
+    if ($("plTitle")) {
+      if ($("plLessonBadge")) $("plLessonBadge").textContent = (P.lesson ? "第 " + P.lesson + " 课" : "预备 / 附录");
       $("plTitle").textContent = t ? t.label : "—";
       $("plSub").textContent = (L ? L.title : "") + (list.length ? " · " + (idx + 1) + " / " + list.length : "");
       $("plPlay").textContent = audio.paused ? "▶" : "⏸";
       $("plSpeed").textContent = P.rate.toFixed(2).replace(/0$/, "") + "×";
       $("plLoop").textContent = P.loop === "list" ? "列表循环" : (P.loop === "one" ? "单段循环" : "播完即停");
-      $("plLoop").className = P.loop === "list" ? "on" : "";
+      $("plLoop").className = "pb-opt" + (P.loop === "list" ? " on" : "");
       var dur = isFinite(audio.duration) ? audio.duration : (t ? t.dur : 0);
       $("plDur").textContent = fmt(dur);
       $("plCur").textContent = fmt(audio.currentTime || 0);
@@ -317,7 +317,14 @@
       updateDownloadInfo();
     }
     updateMini();
-    updatePlayerDock();
+  }
+
+  function updatePlayerBarVisibility() {
+    var bar = $("playerBar");
+    if (!bar) return;
+    var on = state.view === "playerView";
+    bar.classList.toggle("hidden", !on);
+    document.body.classList.toggle("has-playerbar", on);
   }
 
   function renderLessonChips() {
@@ -460,20 +467,12 @@
     $("miniPlay").textContent = audio.paused ? "▶" : "⏸";
   }
 
-  function updatePlayerDock() {
-    var dock = $("playerDock");
-    if (!dock) return;
-    var hero = document.querySelector("#playerView .pl-hero");
-    var show = state.view === "playerView" && hero && hero.getBoundingClientRect().bottom <= 0;
-    dock.classList.toggle("hidden", !show);
-    document.body.classList.toggle("has-dock", show);
-    if (!show) return;
-    var t = currentTrack();
-    var dur = isFinite(audio.duration) ? audio.duration : (t ? t.dur : 0);
-    if ($("dockLabel")) $("dockLabel").textContent = t ? t.label : "—";
-    if ($("dockTime")) $("dockTime").textContent = fmt(audio.currentTime || 0) + " / " + fmt(dur);
-    if ($("dockSeek") && dur > 0) $("dockSeek").value = Math.round((audio.currentTime || 0) / dur * 1000);
-    if ($("dockPlay")) $("dockPlay").textContent = audio.paused ? "▶" : "⏸";
+  function updatePlayerBarVisibility() {
+    var bar = $("playerBar");
+    if (!bar) return;
+    var on = state.view === "playerView";
+    bar.classList.toggle("hidden", !on);
+    document.body.classList.toggle("has-playerbar", on);
   }
 
   audio.addEventListener("play", function () {
@@ -512,7 +511,6 @@
       } catch (e) {}
     }
     savePlayerSoon();
-    updatePlayerDock();
   });
   audio.addEventListener("error", function () {
     toast("音频加载失败：检查网络，或在「听音」里重新下载本课");
@@ -711,14 +709,22 @@
       '<button id="miniPlay">⏸</button><button id="miniOpen">打开</button>';
     document.body.appendChild(mini);
 
-    var dock = document.createElement("div");
-    dock.id = "playerDock";
-    dock.className = "hidden";
-    dock.innerHTML = '<button id="dockPlay">▶</button>' +
-      '<div class="dock-body"><div class="dock-top"><span id="dockLabel">—</span>' +
-      '<span id="dockTime">0:00 / 0:00</span></div>' +
-      '<input type="range" id="dockSeek" min="0" max="1000" value="0"></div>';
-    document.body.appendChild(dock);
+    var bar = document.createElement("div");
+    bar.id = "playerBar";
+    bar.className = "hidden";
+    bar.innerHTML =
+      '<div class="pb-top"><span id="plTitle">—</span>' +
+      '<span class="pb-time"><span id="plCur">0:00</span> / <span id="plDur">0:00</span></span></div>' +
+      '<div class="pb-sub" id="plSub"></div>' +
+      '<input type="range" id="plSeek" min="0" max="1000" value="0">' +
+      '<div class="pb-controls">' +
+        '<button id="plLoop" class="pb-opt">列表循环</button>' +
+        '<button id="plPrev" class="pb-side">⏮</button>' +
+        '<button id="plPlay" class="pb-play">▶</button>' +
+        '<button id="plNext" class="pb-side">⏭</button>' +
+        '<button id="plSpeed" class="pb-opt">1×</button>' +
+      '</div>';
+    document.body.appendChild(bar);
 
     var app = document.createElement("div");
     app.id = "bookApp";
@@ -751,25 +757,9 @@
       '  <div id="bkSectionBody"></div>',
       '</div>',
 
-      '<div id="playerView" class="bk-view hidden">',
+      '  <div id="playerView" class="bk-view hidden">',
       '  <div class="bk-head"><div><h2>听音 <span class="ko">듣기</span></h2>',
       '    <div class="bk-sub">锁屏可播 · 按课下载 · 边骑边听</div></div></div>',
-      '  <div class="pl-hero">',
-      '    <span class="pl-badge" id="plLessonBadge">第 1 课</span>',
-      '    <div class="pl-title" id="plTitle">—</div>',
-      '    <div class="pl-sub" id="plSub"></div>',
-      '    <input type="range" class="pl-seek" id="plSeek" min="0" max="1000" value="0">',
-      '    <div class="pl-time"><span id="plCur">0:00</span><span id="plDur">0:00</span></div>',
-      '    <div class="pl-controls">',
-      '      <button class="pl-ctrl" id="plPrev">⏮</button>',
-      '      <button class="pl-play" id="plPlay">▶</button>',
-      '      <button class="pl-ctrl" id="plNext">⏭</button>',
-      '    </div>',
-      '    <div class="pl-opts">',
-      '      <button id="plSpeed">1×</button>',
-      '      <button id="plLoop">列表循环</button>',
-      '    </div>',
-      '  </div>',
       '  <div class="bk-card" id="plDownloadInfo"></div>',
       '  <div class="pl-lesson-chips" id="plLessonChips"></div>',
       '  <div id="plPlaylist"></div>',
@@ -858,7 +848,7 @@
     setTab("words");
     updateMini();
     window.scrollTo(0, 0);
-    updatePlayerDock();
+    updatePlayerBarVisibility();
   }
   function showView(id) {
     hideAll();
@@ -867,7 +857,7 @@
     state.view = id;
     updateMini();
     window.scrollTo(0, 0);
-    updatePlayerDock();
+    updatePlayerBarVisibility();
   }
   function showBookHome() {
     renderBookHome();
@@ -1322,16 +1312,6 @@
     $("miniBar").addEventListener("click", function (e) {
       if (e.target.id === "miniTitle") showPlayer();
     });
-
-    $("dockPlay").addEventListener("click", function () {
-      if (audio.paused) audio.play(); else audio.pause();
-    });
-    $("dockSeek").addEventListener("input", function () {
-      var dur = isFinite(audio.duration) ? audio.duration : 0;
-      if (dur > 0) audio.currentTime = this.value / 1000 * dur;
-    });
-    window.addEventListener("scroll", updatePlayerDock, { passive: true });
-    window.addEventListener("resize", updatePlayerDock);
 
     $("bkHomeTabs").addEventListener("click", function (e) {
       var b = e.target.closest("button");

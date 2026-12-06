@@ -309,7 +309,45 @@ def parse_lesson_rows(cells, cn_col="C", ko_col="D"):
             })
     for i, sec in enumerate(sections[:-1]):
         sec["end"] = sections[i + 1]["start"] - 1
-    return sections
+    for sec in sections:
+        sec["ranges"] = [(sec["start"], sec["end"])]
+    return merge_duplicate_sections(sections)
+
+
+def merge_duplicate_sections(sections):
+    """同一课重复出现的同名语法板块合并成一个板块，保留各自的行范围。"""
+    out = []
+    by_key = {}
+    for sec in sections:
+        sec.setdefault("ranges", [(sec["start"], sec["end"])])
+        key = (sec["kind"], sec["raw"])
+        if sec["kind"] == "grammar" and key in by_key:
+            first = by_key[key]
+            first["rows"].extend(sec["rows"])
+            first["groups"].update(sec["groups"])
+            first["ranges"].extend(sec["ranges"])
+            first["end"] = max(first["end"], sec["end"])
+            continue
+        out.append(sec)
+        if sec["kind"] == "grammar":
+            by_key[key] = sec
+    return out
+
+
+def section_at(sections, row):
+    for sec in sections:
+        for a, b in sec.get("ranges", [(sec["start"], sec["end"])]):
+            if a <= row <= b:
+                return sec
+    return None
+
+
+def group_at(sec, row):
+    best = ""
+    for r in sorted(sec.get("groups", {})):
+        if r <= row:
+            best = sec["groups"][r]
+    return best
 
 
 def human_title(sec, seen):
@@ -501,26 +539,44 @@ def main():
             if ti in matched.get(n, set()):
                 continue
             matched.setdefault(n, set()).add(ti)
-            # 找到该行所在板块
-            sec = None
-            sec_i = -1
-            for si, s in enumerate(sections):
-                if s["start"] <= r <= s["end"]:
-                    sec = s
-                    sec_i = si
-                    break
-            group = ""
-            if sec:
-                group = (sec.get("groups") or {}).get(r, "")
+            # 找到该行所在板块；合并板块用 ranges 判断，不按首尾连续区间
+            sec = section_at(sections, r)
+            sec_i = sections.index(sec) if sec else -1
+            group = group_at(sec, r) if sec else ""
             label = group if group and GROUP_RE.match(group) else (sec["raw"] if sec else "补充音频")
             track_meta[ti] = {
                 "lesson": n,
                 "section": sec,
                 "si": sec_i,
                 "label": label,
+                "group": group,
+                "at_range_end": bool(sec and r in {b for _, b in sec.get("ranges", [])}),
                 "kind": sec["kind"] if sec else "extra",
                 "row": r,
             }
+
+        # 分组末尾、且明显长于该板块分句音轨的，视为整段音轨；显示在板块最前。
+        by_sec = {}
+        for ti, meta in track_meta.items():
+            if meta["lesson"] != n or not meta["section"]:
+                continue
+            by_sec.setdefault(id(meta["section"]), []).append(ti)
+        for tis in by_sec.values():
+            sec = track_meta[tis[0]]["section"]
+            if sec["kind"] != "grammar":
+                continue
+            group_durs = [tracks[ti]["dur"] for ti in tis if track_meta[ti].get("group")]
+            if not group_durs:
+                continue
+            for ti in tis:
+                meta = track_meta[ti]
+                if not meta.get("group"):
+                    continue
+                others = [tracks[other]["dur"] for other in tis
+                          if other != ti and track_meta[other].get("group")]
+                if others and tracks[ti]["dur"] >= 1.3 * max(others):
+                    meta["section_audio"] = True
+                    meta["label"] = sec["raw"]
 
     # ---------- 未标注音轨归课
     all_matched = set()
@@ -577,11 +633,18 @@ def main():
     out_tracks = []
     for lesson in sorted(by_lesson):
         items = by_lesson[lesson]
-        items.sort(key=lambda ti: (track_meta[ti]["row"], natural_track_key(tracks[ti]["path"])))
-        for seq, ti in enumerate(items, 1):
+        row_items = sorted(items, key=lambda ti: (track_meta[ti]["row"], natural_track_key(tracks[ti]["path"])))
+        file_seq = {ti: i + 1 for i, ti in enumerate(row_items)}
+        display_items = sorted(items, key=lambda ti: (
+            track_meta[ti]["si"] if track_meta[ti]["si"] >= 0 else 9999,
+            0 if track_meta[ti].get("section_audio") else 1,
+            track_meta[ti]["row"],
+            natural_track_key(tracks[ti]["path"]),
+        ))
+        for seq, ti in enumerate(display_items, 1):
             t = tracks[ti]
             meta = track_meta[ti]
-            fname = "L%02d_%02d.mp3" % (lesson, seq)
+            fname = "L%02d_%02d.mp3" % (lesson, file_seq[ti])
             dst = os.path.join(OUT_AUDIO, fname)
             shutil.copyfile(t["path"], dst)
             out_tracks.append({
