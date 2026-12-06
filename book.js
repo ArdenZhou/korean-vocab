@@ -317,6 +317,7 @@
       updateDownloadInfo();
     }
     updateMini();
+    updatePlayerDock();
   }
 
   function renderLessonChips() {
@@ -348,7 +349,10 @@
         if (sec && sec.rows && sec.rows.length) {
           html += '<div class="pl-text-toggle-wrap"><button class="pl-text-toggle" data-text-toggle="1">' +
             (state.playerTextOpen ? "📖 收起原文" : "📖 展开原文") + "</button></div>";
-          if (state.playerTextOpen) html += textHtmlForTrack(t);
+          if (state.playerTextOpen) {
+            html += textHtmlForTrack(t);
+            html += '<div class="pl-text-end"><span>原文结束</span></div>';
+          }
         } else {
           html += '<div class="pl-text-note">本段是补充音频，没有对应课文。</div>';
         }
@@ -456,6 +460,22 @@
     $("miniPlay").textContent = audio.paused ? "▶" : "⏸";
   }
 
+  function updatePlayerDock() {
+    var dock = $("playerDock");
+    if (!dock) return;
+    var hero = document.querySelector("#playerView .pl-hero");
+    var show = state.view === "playerView" && hero && hero.getBoundingClientRect().bottom <= 0;
+    dock.classList.toggle("hidden", !show);
+    document.body.classList.toggle("has-dock", show);
+    if (!show) return;
+    var t = currentTrack();
+    var dur = isFinite(audio.duration) ? audio.duration : (t ? t.dur : 0);
+    if ($("dockLabel")) $("dockLabel").textContent = t ? t.label : "—";
+    if ($("dockTime")) $("dockTime").textContent = fmt(audio.currentTime || 0) + " / " + fmt(dur);
+    if ($("dockSeek") && dur > 0) $("dockSeek").value = Math.round((audio.currentTime || 0) / dur * 1000);
+    if ($("dockPlay")) $("dockPlay").textContent = audio.paused ? "▶" : "⏸";
+  }
+
   audio.addEventListener("play", function () {
     if (navigator.mediaSession) { try { navigator.mediaSession.playbackState = "playing"; } catch (e) {} }
     updatePlayerUI();
@@ -492,6 +512,7 @@
       } catch (e) {}
     }
     savePlayerSoon();
+    updatePlayerDock();
   });
   audio.addEventListener("error", function () {
     toast("音频加载失败：检查网络，或在「听音」里重新下载本课");
@@ -690,6 +711,15 @@
       '<button id="miniPlay">⏸</button><button id="miniOpen">打开</button>';
     document.body.appendChild(mini);
 
+    var dock = document.createElement("div");
+    dock.id = "playerDock";
+    dock.className = "hidden";
+    dock.innerHTML = '<button id="dockPlay">▶</button>' +
+      '<div class="dock-body"><div class="dock-top"><span id="dockLabel">—</span>' +
+      '<span id="dockTime">0:00 / 0:00</span></div>' +
+      '<input type="range" id="dockSeek" min="0" max="1000" value="0"></div>';
+    document.body.appendChild(dock);
+
     var app = document.createElement("div");
     app.id = "bookApp";
     app.innerHTML = [
@@ -828,6 +858,7 @@
     setTab("words");
     updateMini();
     window.scrollTo(0, 0);
+    updatePlayerDock();
   }
   function showView(id) {
     hideAll();
@@ -836,6 +867,7 @@
     state.view = id;
     updateMini();
     window.scrollTo(0, 0);
+    updatePlayerDock();
   }
   function showBookHome() {
     renderBookHome();
@@ -1290,6 +1322,16 @@
     $("miniBar").addEventListener("click", function (e) {
       if (e.target.id === "miniTitle") showPlayer();
     });
+
+    $("dockPlay").addEventListener("click", function () {
+      if (audio.paused) audio.play(); else audio.pause();
+    });
+    $("dockSeek").addEventListener("input", function () {
+      var dur = isFinite(audio.duration) ? audio.duration : 0;
+      if (dur > 0) audio.currentTime = this.value / 1000 * dur;
+    });
+    window.addEventListener("scroll", updatePlayerDock, { passive: true });
+    window.addEventListener("resize", updatePlayerDock);
 
     $("bkHomeTabs").addEventListener("click", function (e) {
       var b = e.target.closest("button");
