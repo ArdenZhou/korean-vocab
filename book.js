@@ -13,6 +13,9 @@
   var LS_PLAYER = "hangeul_player_v1";
   var LS_TAB = "hangeul_tab_v1";
   var LS_THEME = "hangeul_theme_v1";
+  var LS_TEXT = "hangeul_book_text_v1";
+  var TEXT_MODES = ["ko", "cn", "both"];
+  var TEXT_MODE_LABELS = { ko: "韩文", cn: "中文", both: "韩中" };
   var THEME_LIST = [
     { name: "奶油", dots: ["#F7F2E7", "#F0DA5A", "#33342F"] },
     { name: "清爽", dots: ["#F2F4F2", "#50B56A", "#222222"] },
@@ -93,7 +96,8 @@
     grammarLesson: 0,
     recite: null,
     dictate: null,
-    playerTextOpen: false
+    playerTextOpen: false,
+    textMode: readTextMode()
   };
   var dlState = {};
   var P = readJSON(LS_PLAYER, { lesson: 1, seq: 1, time: 0, rate: 1, loop: "list" });
@@ -112,6 +116,14 @@
     if (!silent) {
       try { window.dispatchEvent(new CustomEvent("hangeul:data-changed")); } catch (e) {}
     }
+  }
+  function readTextMode() {
+    var v = null;
+    try { v = localStorage.getItem(LS_TEXT); } catch (e) {}
+    return (v === "ko" || v === "cn" || v === "both") ? v : "both";
+  }
+  function saveTextMode() {
+    try { localStorage.setItem(LS_TEXT, state.textMode); } catch (e) {}
   }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -363,12 +375,24 @@
     return sec.rows;
   }
 
+  function textModeButtons() {
+    return '<span class="pl-text-modes">' + TEXT_MODES.map(function (m) {
+      return '<button type="button" class="' + (state.textMode === m ? "active" : "") + '" data-text-mode="' + m + '">' + TEXT_MODE_LABELS[m] + "</button>";
+    }).join("") + "</span>";
+  }
+
   function textHtmlForTrack(t) {
     var sec = sectionForTrack(t);
     if (!sec) return '<div class="pl-text-note">本段是补充音频，没有对应课文。</div>';
-    var rows = rowsForTrack(sec, t).filter(function (r) { return !!(r.ko || r.cn); });
+    var mode = state.textMode || "both";
+    var rows = rowsForTrack(sec, t).filter(function (r) {
+      if (r.kind === "marker") return !!(r.ko || r.cn);
+      if (mode === "ko") return !!r.ko;
+      if (mode === "cn") return !!r.cn;
+      return !!(r.ko || r.cn);
+    });
     if (!rows.length) return '<div class="pl-text-note">本段没有可显示的课文。</div>';
-    var html = '<div class="pl-text"><div class="pl-text-title">本段原文 · ' + esc(sec.title) + "</div>";
+    var html = '<div class="pl-text mode-' + mode + '"><div class="pl-text-title"><span class="pl-text-title-label">本段原文 · ' + esc(sec.title) + "</span>" + textModeButtons() + "</div>";
     var lastGroup = "";
     rows.forEach(function (r) {
       if (r.kind === "marker") {
@@ -381,8 +405,8 @@
         html += '<div class="pl-text-group">' + esc(g) + "</div>";
       }
       html += '<div class="pl-text-line">';
-      if (r.cn) html += '<div class="pl-text-cn">' + esc(r.cn) + "</div>";
-      if (r.ko) html += '<div class="pl-text-ko">' + esc(r.ko) + "</div>";
+      if (mode !== "cn" && r.ko) html += '<div class="pl-text-ko">' + esc(r.ko) + "</div>";
+      if (mode !== "ko" && r.cn) html += '<div class="pl-text-cn">' + esc(r.cn) + "</div>";
       html += "</div>";
     });
     html += "</div>";
@@ -1308,6 +1332,16 @@
       updatePlayerUI();
     });
     $("plPlaylist").addEventListener("click", function (e) {
+      var mb = e.target.closest("[data-text-mode]");
+      if (mb) {
+        e.preventDefault();
+        var m = mb.dataset.textMode;
+        if (TEXT_MODES.indexOf(m) < 0) return;
+        state.textMode = m;
+        saveTextMode();
+        renderPlaylist();
+        return;
+      }
       var tb = e.target.closest("[data-text-toggle]");
       if (tb) {
         e.preventDefault();

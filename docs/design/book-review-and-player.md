@@ -127,6 +127,8 @@ BOOK_TEXT = {
 
 当前段在原位提供「展开原文 / 收起原文」，默认收起；`state.playerTextOpen` 在切段时保留。原文取音轨 `si` 对应的 `lesson.sections[si]`：若音轨 `label` 与板块内某个 `group` 归一化后相等，只显示该组，否则显示整段。补充音轨（`si = -1`）显示「本段是补充音频，没有对应课文」。不做句级时间戳。
 
+展开区提供 韩文 / 中文 / 韩中 三档，`state.textMode` 存 `hangeul_book_text_v1`（`ko` / `cn` / `both`），默认 `both`；韩中档先渲染韩文再渲染中文，中文档把中文放大为主文字。该键只存本机，不进入 Gist 同步。
+
 ### 4.6 下载管理
 
 每课一个下载按钮，显示 `未下载 / 下载中 n% / 已下载`。下载完成后可删除。页面顶部显示 `navigator.storage.estimate()` 的已用与配额。

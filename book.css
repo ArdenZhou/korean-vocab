@@ -385,7 +385,36 @@ body.book-mode > h1 { display: none; }
   border: 1px solid var(--line);
 }
 .pl-text { border-top: 1px dashed var(--line); padding: 8px 8px 2px; }
-.pl-text-title { font-size: 0.76rem; color: var(--accent); margin: 2px 0 6px; }
+.pl-text-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--accent);
+  margin: 2px 0 6px;
+}
+.pl-text-title-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-text-modes { display: flex; gap: 3px; flex: 0 0 auto; }
+.pl-text-modes button {
+  font-size: 0.7rem;
+  padding: 4px 7px;
+  min-height: 26px;
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.pl-text-modes button.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
 .pl-text-group {
   font-size: 0.76rem;
   color: var(--accent);
@@ -404,6 +433,8 @@ body.book-mode > h1 { display: none; }
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.pl-text.mode-ko .pl-text-ko { font-size: 1rem; }
+.pl-text.mode-cn .pl-text-cn { font-size: 0.9rem; color: var(--ink); }
 .pl-text-note { padding: 8px 8px 4px; font-size: 0.76rem; color: var(--muted); }
 
 /* 背诵 */
