@@ -436,28 +436,35 @@ body.book-mode > h1 { display: none; }
 .pl-track.active .lb { color: var(--accent); }
 .pl-track .dl-mark { color: var(--success); font-size: 0.68rem; }
 
-/* 听音页：按需展开当前段原文 */
-.pl-text-toggle-wrap { padding: 2px 8px 4px; }
-.pl-text-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  width: auto;
-  padding: 4px 8px;
-  font-size: 0.76rem;
-  border-radius: 6px;
+/* 听音页：当前音轨行内的下拉按钮 + 统一外框的原文块 */
+.pl-row-toggle {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
   background: transparent;
+  border: 1px solid var(--accent);
   color: var(--accent);
-  border: 0;
-  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+.pl-track.active.open {
+  border: 1px solid var(--accent);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: none;
 }
 .pl-text {
-  margin: 4px 0 8px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
+  margin: 0 0 8px;
+  border: 1px solid var(--accent);
   border-radius: 10px;
   background: var(--field);
   padding: 10px 10px 4px;
+}
+.pl-track.active.open + .pl-text {
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
 }
 .pl-text-title {
   display: flex;

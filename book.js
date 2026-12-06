@@ -344,18 +344,25 @@
     var list = tracksFor(P.lesson);
     var html = '<div class="bk-card" style="padding:6px 10px;">';
     list.forEach(function (t) {
-      var active = (t.seq === P.seq) ? " active" : "";
+      var isActive = t.seq === P.seq;
+      var active = isActive ? " active" : "";
+      var sec = isActive ? sectionForTrack(t) : null;
+      var hasText = !!(sec && sec.rows && sec.rows.length);
+      var open = isActive && hasText && state.playerTextOpen;
       var dl = (dlState[P.lesson] && dlState[P.lesson].full) ? '<span class="dl-mark">已下载</span>' : "";
-      html += '<div class="pl-track' + active + '" data-pl-seq="' + t.seq + '">' +
+      html += '<div class="pl-track' + active + (open ? " open" : "") + '" data-pl-seq="' + t.seq + '">' +
         '<div class="no">' + t.seq + "</div>" +
         '<div class="info"><div class="lb">' + esc(t.label) + "</div>" +
         '<div class="mt">' + fmt(t.dur) + " · " + kindLabel(t) + "</div></div>" +
-        dl + "</div>";
-      if (t.seq === P.seq) {
-        var sec = sectionForTrack(t);
-        if (sec && sec.rows && sec.rows.length) {
-          html += '<div class="pl-text-toggle-wrap"><button class="pl-text-toggle" data-text-toggle="1">' +
-            (state.playerTextOpen ? "📖 收起原文" : "📖 展开原文") + "</button></div>";
+        dl +
+        (isActive && hasText
+          ? '<button class="pl-row-toggle" data-text-toggle="1" aria-label="' + (open ? "收起原文" : "展开原文") +
+            '" aria-expanded="' + (open ? "true" : "false") + '" title="' + (open ? "收起原文" : "展开原文") + '">' +
+            (open ? "▴" : "▾") + "</button>"
+          : "") +
+        "</div>";
+      if (isActive) {
+        if (hasText) {
           if (state.playerTextOpen) {
             html += textHtmlForTrack(t);
             html += '<div class="pl-text-end"><span>原文结束</span></div>';
