@@ -983,8 +983,9 @@
     var t = sec.trackSeq.length ? trackMap[L.n + ":" + sec.trackSeq[0]] : null;
     var html = '<div class="bk-card">';
     html += '<div class="bk-sec-head"><div style="flex:1"><div class="sec-title">' + esc(sec.title) + "</div>" +
-      '<div class="sec-meta">' + (t ? fmt(t.dur) + " · 音轨 " + t.seq : "暂无标注音频") + "</div></div>";
+      '<div class="sec-meta">' + (t ? fmt(t.dur) + " · 音轨 " + t.seq : (sec.rows.length ? "无教材音频 · 可朗读" : "暂无音频")) + "</div></div>";
     if (t) html += '<button class="bk-btn primary" data-action="play-section">▶</button>';
+    else if (sec.rows.length) html += '<button class="bk-btn" data-action="speak-section">🔊 朗读</button>';
     html += "</div>";
     if (sec.rows.length) {
       html += '<div class="bk-sec-actions">' +
@@ -993,7 +994,7 @@
         "</div>";
     }
     if (!t && sec.rows.length) {
-      html += '<div class="bk-note">本段在 Excel 里没有标注音频；可在本课「补充音频」里找，或直接看文本。</div>';
+      html += '<div class="bk-note">本段没有配套教材音频；点「🔊 朗读」用系统韩语朗读整段，或直接看文本。</div>';
     }
     var lastGroup = "";
     sec.rows.forEach(function (r, i) {
@@ -1023,6 +1024,15 @@
     if (!sec || !sec.trackSeq.length) { toast("本段没有音频"); return; }
     setTrack(lessonN, sec.trackSeq[0], true);
     toast("正在播放：" + sec.title);
+  }
+
+  function speakSection() {
+    var sec = curSection();
+    if (!sec) return;
+    var text = sec.rows.filter(function (r) { return r.kind === "text" && r.ko; })
+      .map(function (r) { return r.ko; }).join("\n");
+    if (!text) { toast("本段没有可朗读的韩文"); return; }
+    if (!speakKo(text)) toast("这个浏览器不支持语音合成；请直接看文本");
   }
 
   // ------------------------------------------------------------ 背诵
@@ -1314,6 +1324,7 @@
       if (!b) return;
       var act = b.dataset.action;
       if (act === "play-section") playSection(state.lesson, state.sectionIndex);
+      else if (act === "speak-section") speakSection();
       else if (act === "recite") startRecite(state.lesson, state.sectionIndex);
       else if (act === "dictate") startDictate(state.lesson, state.sectionIndex, false);
       else if (act === "speak-row") {
