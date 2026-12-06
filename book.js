@@ -341,39 +341,90 @@
   function renderPlaylist() {
     var box = $("plPlaylist");
     if (!box) return;
-    var list = tracksFor(P.lesson);
+    var L = lessonMap[P.lesson];
+    if (!L) { box.innerHTML = ""; return; }
+    var tracks = tracksFor(P.lesson);
     var html = '<div class="bk-card" style="padding:6px 10px;">';
-    list.forEach(function (t) {
-      var isActive = t.seq === P.seq;
-      var active = isActive ? " active" : "";
-      var sec = isActive ? sectionForTrack(t) : null;
-      var hasText = !!(sec && sec.rows && sec.rows.length);
-      var open = isActive && hasText && state.playerTextOpen;
-      var dl = (dlState[P.lesson] && dlState[P.lesson].full) ? '<span class="dl-mark">已下载</span>' : "";
-      html += '<div class="pl-track' + active + (open ? " open" : "") + '" data-pl-seq="' + t.seq + '">' +
-        '<div class="no">' + t.seq + "</div>" +
-        '<div class="info"><div class="lb">' + esc(t.label) + "</div>" +
-        '<div class="mt">' + fmt(t.dur) + " · " + kindLabel(t) + "</div></div>" +
-        dl +
-        (isActive && hasText
-          ? '<button class="pl-row-toggle" data-text-toggle="1" aria-label="' + (open ? "收起原文" : "展开原文") +
-            '" aria-expanded="' + (open ? "true" : "false") + '" title="' + (open ? "收起原文" : "展开原文") + '">' +
-            (open ? "▴" : "▾") + "</button>"
-          : "") +
-        "</div>";
-      if (isActive) {
-        if (hasText) {
-          if (state.playerTextOpen) {
-            html += textHtmlForTrack(t);
-            html += '<div class="pl-text-end"><span>原文结束</span></div>';
-          }
+    for (var i = 0; i < L.sections.length; i++) {
+      var sec = L.sections[i];
+      if (sec.type === "reading" || sec.type === "extra") continue;
+      var secTracks = tracks.filter(function (t) { return t.si === i; });
+      if (sec.type === "grammar") {
+        var speaking = (L.sections[i + 1] && L.sections[i + 1].type === "speaking") ? L.sections[i + 1] : null;
+        var sectionAudio = null;
+        secTracks.forEach(function (t) { if (t.label === t.section) sectionAudio = t; });
+        html += '<div class="pl-group">';
+        if (sectionAudio) {
+          html += trackRowHtml(sectionAudio, "pl-group-head", sec.title, "整段 · " + fmt(sectionAudio.dur));
         } else {
-          html += '<div class="pl-text-note">本段是补充音频，没有对应课文。</div>';
+          html += '<div class="pl-group-head static"><div class="info"><div class="lb">' + esc(sec.title) +
+            '</div><div class="mt">语法 · 整段无音频</div></div></div>';
         }
+        secTracks.forEach(function (t) {
+          if (t !== sectionAudio) html += trackRowHtml(t, "pl-subrow", t.label);
+        });
+        if (speaking) {
+          var speakingTracks = tracks.filter(function (t) { return t.si === i + 1; });
+          html += sectionRowHtml(speaking, speakingTracks, "speaking", i + 1, true);
+          i += 1;
+        }
+        html += "</div>";
+      } else if (sec.type === "speaking" || sec.type === "listening") {
+        html += sectionRowHtml(sec, secTracks, sec.type, i, false);
       }
-    });
+    }
+    var extras = tracks.filter(function (t) { return t.si < 0; });
+    if (extras.length) {
+      html += '<div class="pl-group"><div class="pl-group-head static"><div class="info"><div class="lb">补充音频</div>' +
+        '<div class="mt">未标注课文</div></div></div>';
+      extras.forEach(function (t) { html += trackRowHtml(t, "pl-subrow", t.label); });
+      html += "</div>";
+    }
     html += "</div>";
     box.innerHTML = html;
+  }
+
+  function sectionRowHtml(sec, secTracks, kind, si, child) {
+    var cls = child ? "pl-subrow" : "pl-toprow";
+    var metaKind = kind === "speaking" ? "口语" : "听力";
+    if (secTracks.length) {
+      return secTracks.map(function (t) {
+        return trackRowHtml(t, cls, sec.title, metaKind + " · " + fmt(t.dur));
+      }).join("");
+    }
+    return '<div class="pl-tts-row ' + cls + '"><div class="info"><div class="lb">' + esc(sec.title) +
+      '</div><div class="mt">' + metaKind + ' · 无音频，可朗读</div></div>' +
+      '<button class="pl-tts-btn" data-tts-lesson="' + P.lesson + '" data-tts-si="' + si + '">🔊 朗读</button></div>';
+  }
+
+  function trackRowHtml(t, cls, label, meta) {
+    var isActive = t.seq === P.seq;
+    var sec = isActive ? sectionForTrack(t) : null;
+    var hasText = !!(sec && sec.rows && sec.rows.length);
+    var open = isActive && hasText && state.playerTextOpen;
+    var dl = (dlState[P.lesson] && dlState[P.lesson].full) ? '<span class="dl-mark">已下载</span>' : "";
+    var html = '<div class="pl-track ' + (cls || "") + (isActive ? " active" : "") + (open ? " open" : "") +
+      '" data-pl-seq="' + t.seq + '">' +
+      '<div class="info"><div class="lb">' + esc(label || t.label) + '</div>' +
+      '<div class="mt">' + (meta || (fmt(t.dur) + " · " + kindLabel(t))) + "</div></div>" +
+      dl +
+      (isActive && hasText
+        ? '<button class="pl-row-toggle" data-text-toggle="1" aria-label="' + (open ? "收起原文" : "展开原文") +
+          '" aria-expanded="' + (open ? "true" : "false") + '" title="' + (open ? "收起原文" : "展开原文") + '">' +
+          (open ? "▴" : "▾") + "</button>"
+        : "") +
+      "</div>";
+    if (isActive) {
+      if (hasText) {
+        if (state.playerTextOpen) {
+          html += textHtmlForTrack(t);
+          html += '<div class="pl-text-end"><span>原文结束</span></div>';
+        }
+      } else {
+        html += '<div class="pl-text-note">本段是补充音频，没有对应课文。</div>';
+      }
+    }
+    return html;
   }
 
   function sectionForTrack(t) {
@@ -1058,6 +1109,14 @@
   function speakSection() {
     var sec = curSection();
     if (!sec) return;
+    speakSectionAt(state.lesson, state.sectionIndex);
+  }
+
+  function speakSectionAt(lessonN, secIndex) {
+    var L = lessonMap[lessonN];
+    if (!L) return;
+    var sec = L.sections[secIndex];
+    if (!sec) return;
     var text = sec.rows.filter(function (r) { return r.kind === "text" && r.ko; })
       .map(function (r) { return r.ko; }).join("\n");
     if (!text) { toast("本段没有可朗读的韩文"); return; }
@@ -1403,6 +1462,12 @@
       updatePlayerUI();
     });
     $("plPlaylist").addEventListener("click", function (e) {
+      var tts = e.target.closest("[data-tts-si]");
+      if (tts) {
+        e.preventDefault();
+        speakSectionAt(Number(tts.dataset.ttsLesson), Number(tts.dataset.ttsSi));
+        return;
+      }
       var mb = e.target.closest("[data-text-mode]");
       if (mb) {
         e.preventDefault();
