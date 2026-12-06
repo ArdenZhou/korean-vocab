@@ -6,54 +6,54 @@
 <title>韩语记单词</title>
 <link rel="stylesheet" href="book.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1a1a2e">
+<meta name="theme-color" content="#F7F2E7">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
     font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: #1a1a2e;
-    color: #e6e6e6;
+    background: #F7F2E7;
+    color: #33342F;
     line-height: 1.5;
     padding: 12px;
     overflow-x: hidden;
   }
   h1 { font-size: 1.3rem; text-align: center; margin-bottom: 10px; letter-spacing: 1px; }
-  h1 .ko { color: #4ade80; }
+  h1 .ko { color: #8A6D00; }
 
   /* 卡片 */
   .card {
-    background: #16213e;
-    border: 1px solid #2a3b66;
+    background: #FFFDF6;
+    border: 1px solid #D8D2BC;
     border-radius: 10px;
     padding: 14px;
     margin-bottom: 12px;
   }
 
   /* 通用控件 */
-  label { font-size: 0.88rem; color: #9aa; display: block; margin-bottom: 4px; }
+  label { font-size: 0.88rem; color: #6F6B5E; display: block; margin-bottom: 4px; }
   select, button, input[type=number] {
-    background: #0f1a30;
-    color: #e6e6e6;
-    border: 1px solid #2a3b66;
+    background: #F3EDD1;
+    color: #33342F;
+    border: 1px solid #D8D2BC;
     border-radius: 6px;
     padding: 8px 10px;
     font-size: 0.95rem;
     cursor: pointer;
     font-family: inherit;
   }
-  select:hover, button:hover { border-color: #4ade80; }
-  button.primary { background: #2563eb; border-color: #2563eb; }
-  button.primary:hover { background: #1d4ed8; }
-  button.danger { background: #b91c1c; border-color: #b91c1c; }
+  select:hover, button:hover { border-color: #8A6D00; }
+  button.primary { background: #33342F; border-color: #33342F; color: #FFFAE6; }
+  button.primary:hover { background: #1F201D; }
+  button.danger { background: #C0392B; border-color: #C0392B; color: #FFFAE6; }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .row > * { flex: 0 0 auto; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .seg { display: flex; gap: 4px; flex-wrap: wrap; }
   .seg button { padding: 6px 10px; font-size: 0.85rem; }
-  .seg button.active { background: #2563eb; border-color: #2563eb; }
+  .seg button.active { background: #33342F; border-color: #33342F; color: #FFFAE6; }
 
   /* 首页：课程列表 */
   #home .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
@@ -62,58 +62,58 @@
     text-align: center;
     font-size: 0.95rem;
   }
-  #home .lessons button .cnt { display: block; font-size: 0.72rem; color: #9aa; margin-top: 2px; }
+  #home .lessons button .cnt { display: block; font-size: 0.72rem; color: #6F6B5E; margin-top: 2px; }
 
   /* 单词显示 */
   .word-ko { font-size: 2.6rem; text-align: center; letter-spacing: 1px; margin: 8px 0; }
-  .word-explain { font-size: 1.2rem; text-align: center; color: #cdd; margin-bottom: 6px; }
-  .word-meta { text-align: center; font-size: 0.85rem; color: #9aa; }
-  .word-note { text-align: center; font-size: 0.82rem; color: #fbbf24; margin-top: 6px; background: rgba(251,191,36,0.08); border-radius: 6px; padding: 6px; }
-  .progress { font-size: 0.8rem; color: #9aa; text-align: center; margin-bottom: 8px; }
+  .word-explain { font-size: 1.2rem; text-align: center; color: #4A4B44; margin-bottom: 6px; }
+  .word-meta { text-align: center; font-size: 0.85rem; color: #6F6B5E; }
+  .word-note { text-align: center; font-size: 0.82rem; color: #A37B00; margin-top: 6px; background: rgba(240,218,90,0.18); border-radius: 6px; padding: 6px; }
+  .progress { font-size: 0.8rem; color: #6F6B5E; text-align: center; margin-bottom: 8px; }
 
   /* 听写 */
-  .quiz-prompt { text-align: center; font-size: 1.15rem; color: #cdd; margin: 10px 0; min-height: 2rem; }
+  .quiz-prompt { text-align: center; font-size: 1.15rem; color: #4A4B44; margin: 10px 0; min-height: 2rem; }
   .quiz-input-area { margin: 10px 0; }
   .quiz-answer-input {
     width: 100%;
     text-align: center;
     font-size: 1.8rem;
     letter-spacing: 2px;
-    background: #0f1a30;
-    color: #4ade80;
-    border: 2px solid #2a3b66;
+    background: #F3EDD1;
+    color: #8A6D00;
+    border: 2px solid #D8D2BC;
     border-radius: 8px;
     padding: 10px;
     font-family: inherit;
   }
-  .quiz-answer-input:focus { outline: none; border-color: #4ade80; }
-  .quiz-correct { color: #4ade80; }
-  .quiz-wrong { color: #f87171; }
+  .quiz-answer-input:focus { outline: none; border-color: #8A6D00; }
+  .quiz-correct { color: #8A6D00; }
+  .quiz-wrong { color: #B03A2E; }
   .quiz-result { text-align: center; margin: 10px 0; }
-  .quiz-result .correct-ko { font-size: 1.8rem; color: #4ade80; }
-  .quiz-result .your-ko { font-size: 1.1rem; color: #f87171; text-decoration: line-through; }
+  .quiz-result .correct-ko { font-size: 1.8rem; color: #8A6D00; }
+  .quiz-result .your-ko { font-size: 1.1rem; color: #B03A2E; text-decoration: line-through; }
 
   /* 虚拟键盘 */
   .keyboard { margin-top: 10px; }
   .keyboard-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
   .keyboard-tabs button { padding: 4px 10px; font-size: 0.8rem; }
-  .keyboard-tabs button.active { background: #2563eb; border-color: #2563eb; }
+  .keyboard-tabs button.active { background: #33342F; border-color: #33342F; color: #FFFAE6; }
   .keyboard-grid { display: grid; gap: 3px; }
   .keyboard-grid button {
     padding: 10px 0;
     font-size: 1rem;
     text-align: center;
-    background: #0f1a30;
+    background: #F3EDD1;
   }
-  .keyboard-grid button:hover { background: #1a2950; }
-  .keyboard-grid button.special { font-size: 0.75rem; color: #9aa; }
+  .keyboard-grid button:hover { background: #EDE6CC; }
+  .keyboard-grid button.special { font-size: 0.75rem; color: #6F6B5E; }
 
   /* 手写画板 */
   .draw-wrap { display: none; }
   .draw-wrap.show { display: block; }
   .draw-canvas {
     background: #fff;
-    border: 2px solid #2a3b66;
+    border: 2px solid #D8D2BC;
     border-radius: 8px;
     width: 100%;
     touch-action: none;
@@ -135,47 +135,47 @@
 
   /* 结果统计 */
   .stat-line { font-size: 0.95rem; margin: 4px 0; }
-  .stat-line .ok { color: #4ade80; }
-  .stat-line .bad { color: #f87171; }
+  .stat-line .ok { color: #8A6D00; }
+  .stat-line .bad { color: #B03A2E; }
 
   /* 错题集 */
-  .wrongbook-summary { font-size: 0.85rem; color: #9aa; margin-bottom: 10px; text-align: center; }
-  .wrongbook-summary .hl { color: #4ade80; font-weight: bold; }
+  .wrongbook-summary { font-size: 0.85rem; color: #6F6B5E; margin-bottom: 10px; text-align: center; }
+  .wrongbook-summary .hl { color: #8A6D00; font-weight: bold; }
   .wrongbook-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
   .wrongbook-filters select { flex: 1; min-width: 100px; }
   .wrongbook-item {
-    background: #16213e;
-    border: 1px solid #2a3b66;
+    background: #FFFDF6;
+    border: 1px solid #D8D2BC;
     border-radius: 10px;
     padding: 12px;
     margin-bottom: 10px;
   }
   .wrongbook-item .wb-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .wrongbook-item .wb-word { font-size: 1.6rem; color: #4ade80; letter-spacing: 1px; }
+  .wrongbook-item .wb-word { font-size: 1.6rem; color: #8A6D00; letter-spacing: 1px; }
   .wrongbook-item .wb-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
-  .wrongbook-item .wb-explain { font-size: 1.05rem; color: #cdd; margin: 2px 0; }
-  .wrongbook-item .wb-meta { font-size: 0.82rem; color: #9aa; }
-  .wrongbook-item .wb-note { font-size: 0.8rem; color: #fbbf24; margin-top: 6px; background: rgba(251,191,36,0.08); border-radius: 6px; padding: 6px; }
+  .wrongbook-item .wb-explain { font-size: 1.05rem; color: #4A4B44; margin: 2px 0; }
+  .wrongbook-item .wb-meta { font-size: 0.82rem; color: #6F6B5E; }
+  .wrongbook-item .wb-note { font-size: 0.8rem; color: #A37B00; margin-top: 6px; background: rgba(240,218,90,0.18); border-radius: 6px; padding: 6px; }
   .wrongbook-item .wb-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .wrongbook-item .wb-actions button { font-size: 0.8rem; padding: 6px 10px; }
-  .wrongbook-empty { text-align: center; color: #9aa; padding: 30px 0; font-size: 0.95rem; }
+  .wrongbook-empty { text-align: center; color: #6F6B5E; padding: 30px 0; font-size: 0.95rem; }
 
   /* 检索 */
   .search-item {
-    background: #0f1a30;
-    border: 1px solid #2a3b66;
+    background: #F3EDD1;
+    border: 1px solid #D8D2BC;
     border-radius: 8px;
     padding: 10px;
     margin-bottom: 8px;
   }
   .search-item .s-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
-  .search-item .s-word { font-size: 1.25rem; color: #4ade80; letter-spacing: 1px; }
-  .search-item .s-loc { font-size: 0.72rem; color: #9aa; white-space: nowrap; }
-  .search-item .s-explain { font-size: 0.95rem; color: #cdd; }
-  .search-item .s-meta { font-size: 0.78rem; color: #9aa; margin-top: 2px; }
-  .search-item .s-origin { display: inline-block; font-size: 0.72rem; padding: 1px 6px; border-radius: 6px; background: rgba(74,222,128,0.15); color: #4ade80; margin-left: 4px; }
-  .search-item .s-note { font-size: 0.78rem; color: #fbbf24; margin-top: 4px; }
-  .search-hint { font-size: 0.75rem; color: #9aa; margin-top: 6px; text-align: center; }
+  .search-item .s-word { font-size: 1.25rem; color: #8A6D00; letter-spacing: 1px; }
+  .search-item .s-loc { font-size: 0.72rem; color: #6F6B5E; white-space: nowrap; }
+  .search-item .s-explain { font-size: 0.95rem; color: #4A4B44; }
+  .search-item .s-meta { font-size: 0.78rem; color: #6F6B5E; margin-top: 2px; }
+  .search-item .s-origin { display: inline-block; font-size: 0.72rem; padding: 1px 6px; border-radius: 6px; background: rgba(240,218,90,0.28); color: #8A6D00; margin-left: 4px; }
+  .search-item .s-note { font-size: 0.78rem; color: #A37B00; margin-top: 4px; }
+  .search-hint { font-size: 0.75rem; color: #6F6B5E; margin-top: 6px; text-align: center; }
 
   @media (max-width: 500px) {
     .word-ko { font-size: 2.2rem; }
@@ -187,7 +187,7 @@
 <h1>韩语记单词 <span class="ko">한국어</span></h1>
 
 <!-- 错误提示（正常时不显示，用于诊断） -->
-<div id="errorBox" style="display:none;background:#7f1d1d;border:1px solid #ef4444;border-radius:8px;padding:10px;margin:8px 0;font-size:0.85rem;color:#fecaca;white-space:pre-wrap;word-break:break-all;"></div>
+<div id="errorBox" style="display:none;background:#F3D6CE;border:1px solid #C0392B;border-radius:8px;padding:10px;margin:8px 0;font-size:0.85rem;color:#7A2E22;white-space:pre-wrap;word-break:break-all;"></div>
 
 <!-- ========== 首页 ========== -->
 <div id="home">
@@ -260,27 +260,27 @@
   </div>
   <div class="card" id="voiceCard">
     <label>🔊 发音状态</label>
-    <div id="voiceInfo" style="font-size:0.85rem;color:#9aa;margin-top:6px;">检测中...</div>
+    <div id="voiceInfo" style="font-size:0.85rem;color:#6F6B5E;margin-top:6px;">检测中...</div>
     <button id="voiceTestBtn" style="margin-top:8px;font-size:0.85rem;">测试发音</button>
-    <div id="voiceHelp" style="font-size:0.78rem;color:#fbbf24;margin-top:6px;display:none;">
+    <div id="voiceHelp" style="font-size:0.78rem;color:#A37B00;margin-top:6px;display:none;">
       没有声音？iPhone/iPad 需在「设置 → 辅助功能 → 朗读内容 → 声音」里下载「韩语」语音，然后回到本页刷新。
     </div>
   </div>
   <div class="card" id="progressCard">
     <label>复习进度（保存在本机）</label>
-    <div id="progressInfo" style="font-size:0.85rem;color:#9aa;margin-top:6px;">加载中...</div>
+    <div id="progressInfo" style="font-size:0.85rem;color:#6F6B5E;margin-top:6px;">加载中...</div>
     <button id="clearProgressBtn" style="margin-top:8px;font-size:0.8rem;" class="danger">清除全部进度</button>
   </div>
   <div class="card" id="syncCard">
     <label>☁️ 云同步（多设备）</label>
-    <div id="syncStatus" style="font-size:0.85rem;color:#9aa;margin-top:6px;">未设置</div>
-    <input type="password" id="syncTokenInput" placeholder="粘贴 GitHub Token" autocomplete="off" style="width:100%;margin-top:8px;box-sizing:border-box;background:#0f1a30;color:#e6e6e6;border:1px solid #2a3b66;border-radius:6px;padding:8px 10px;font-size:0.9rem;">
+    <div id="syncStatus" style="font-size:0.85rem;color:#6F6B5E;margin-top:6px;">未设置</div>
+    <input type="password" id="syncTokenInput" placeholder="粘贴 GitHub Token" autocomplete="off" style="width:100%;margin-top:8px;box-sizing:border-box;background:#F3EDD1;color:#33342F;border:1px solid #D8D2BC;border-radius:6px;padding:8px 10px;font-size:0.9rem;">
     <div style="margin-top:8px;display:flex;gap:8px;">
       <button id="syncConnectBtn" class="primary" style="flex:1;">连接并同步</button>
       <button id="syncNowBtn" style="flex:0 0 auto;">立即同步</button>
     </div>
-    <div style="font-size:0.75rem;color:#9aa;margin-top:8px;line-height:1.5;">
-      首次使用：<a href="https://github.com/settings/tokens" target="_blank" style="color:#7dd3fc;">生成 GitHub Token</a>，勾选 <b>gist</b> 权限，粘贴到上方点「连接并同步」。之后各设备会自动同步进度和错题集。
+    <div style="font-size:0.75rem;color:#6F6B5E;margin-top:8px;line-height:1.5;">
+      首次使用：<a href="https://github.com/settings/tokens" target="_blank" style="color:#3E6B8A;">生成 GitHub Token</a>，勾选 <b>gist</b> 权限，粘贴到上方点「连接并同步」。之后各设备会自动同步进度和错题集。
     </div>
   </div>
 </div>
@@ -80339,9 +80339,9 @@ window.BOOKS = [
     filtered.forEach(function (e) {
       var st;
       if (e.err === 0) {
-        st = isDue(e) ? { label: "待抽查", color: "#f59e0b" } : { label: "已掌握", color: "#2563eb" };
+        st = isDue(e) ? { label: "待抽查", color: "#A37B00" } : { label: "已掌握", color: "#33342F" };
       } else {
-        st = isDue(e) ? { label: "待复习", color: "#b91c1c" } : { label: "未到期", color: "#6b7280" };
+        st = isDue(e) ? { label: "待复习", color: "#C0392B" } : { label: "未到期", color: "#8A8576" };
       }
       var loc = (e.volume != null) ? ('第' + e.volume + '册第' + e.lesson + '课') : ('第' + e.lesson + '课');
       var metaParts = [];
@@ -80561,8 +80561,8 @@ window.BOOKS = [
     var btns = $("bookSelect").querySelectorAll("button");
     btns.forEach(function (b) {
       b.classList.toggle("active", b.dataset.book === state.book);
-      if (b.classList.contains("active")) { b.style.background = "#2563eb"; b.style.borderColor = "#2563eb"; }
-      else { b.style.background = ""; b.style.borderColor = ""; }
+      if (b.classList.contains("active")) { b.style.background = "#33342F"; b.style.borderColor = "#33342F"; b.style.color = "#FFFAE6"; }
+      else { b.style.background = ""; b.style.borderColor = ""; b.style.color = ""; }
     });
     $("volumeSelectWrap").style.display = (state.book === "yonsei") ? "" : "none";
   }
@@ -80611,8 +80611,8 @@ window.BOOKS = [
     var btns = $("lessonList").querySelectorAll("button");
     btns.forEach(function (b) {
       b.classList.toggle("active", parseInt(b.dataset.lesson, 10) === n);
-      if (b.classList.contains("active")) { b.style.background = "#2563eb"; b.style.borderColor = "#2563eb"; }
-      else { b.style.background = ""; b.style.borderColor = ""; }
+      if (b.classList.contains("active")) { b.style.background = "#33342F"; b.style.borderColor = "#33342F"; b.style.color = "#FFFAE6"; }
+      else { b.style.background = ""; b.style.borderColor = ""; b.style.color = ""; }
     });
   }
 
@@ -80634,7 +80634,7 @@ window.BOOKS = [
   function renderVoiceStatus() {
     var st = checkVoiceStatus();
     $("voiceInfo").textContent = st.msg;
-    $("voiceInfo").style.color = st.ok ? "#4ade80" : "#fbbf24";
+    $("voiceInfo").style.color = st.ok ? "#8A6D00" : "#A37B00";
     $("voiceHelp").style.display = st.ok ? "none" : "";
   }
 
@@ -80753,10 +80753,10 @@ window.BOOKS = [
 
     // 出题
     if (state.quizType === "sound") {
-      $("quizPrompt").innerHTML = '🔊 听发音并拼写<span style="display:block;font-size:1.4rem;color:#4ade80;margin-top:4px;">' + currentWord.explain + '</span>';
+      $("quizPrompt").innerHTML = '🔊 听发音并拼写<span style="display:block;font-size:1.4rem;color:#8A6D00;margin-top:4px;">' + currentWord.explain + '</span>';
       speak(currentWord.word, state.repeat, null, currentWord.id);
     } else {
-      $("quizPrompt").innerHTML = '请拼写下面单词的韩文：<span style="display:block;font-size:1.4rem;color:#4ade80;margin-top:4px;">' + currentWord.explain + '</span>';
+      $("quizPrompt").innerHTML = '请拼写下面单词的韩文：<span style="display:block;font-size:1.4rem;color:#8A6D00;margin-top:4px;">' + currentWord.explain + '</span>';
     }
   }
 
@@ -80826,16 +80826,16 @@ window.BOOKS = [
   function wordInfoHtml(w) {
     var h = '<div class="correct-ko">' + w.word + '</div>';
     if (w.pron && w.pron !== w.word) {
-      h += '<div style="color:#7dd3fc;font-size:0.95rem;margin-top:2px;">读音：' + w.pron + '</div>';
+      h += '<div style="color:#3E6B8A;font-size:0.95rem;margin-top:2px;">读音：' + w.pron + '</div>';
     }
-    h += '<div style="color:#cdd;font-size:1.05rem;margin-top:4px;">' + w.explain + '</div>';
+    h += '<div style="color:#4A4B44;font-size:1.05rem;margin-top:4px;">' + w.explain + '</div>';
     if (w.pos || w.origin) {
-      h += '<div style="color:#9aa;font-size:0.85rem;margin-top:2px;">' +
+      h += '<div style="color:#6F6B5E;font-size:0.85rem;margin-top:2px;">' +
            (w.pos || '') + (w.origin ? ' · ' + w.origin : '') + '</div>';
     }
     var noteText = w.note || w.originDetail || "";
     if (noteText) {
-      h += '<div style="color:#fbbf24;font-size:0.82rem;margin-top:6px;background:rgba(251,191,36,0.08);border-radius:6px;padding:6px;">📝 ' + noteText + '</div>';
+      h += '<div style="color:#A37B00;font-size:0.82rem;margin-top:6px;background:rgba(240,218,90,0.18);border-radius:6px;padding:6px;">📝 ' + noteText + '</div>';
     }
     return h;
   }
@@ -81027,7 +81027,7 @@ window.BOOKS = [
     drawCtx = canvas.getContext("2d");
     drawCtx.fillStyle = "#fff";
     drawCtx.fillRect(0, 0, canvas.width, canvas.height);
-    drawCtx.strokeStyle = "#1a1a2e";
+    drawCtx.strokeStyle = "#33342F";
     drawCtx.lineWidth = 3;
     drawCtx.lineCap = "round";
     drawCtx.lineJoin = "round";
@@ -81082,7 +81082,7 @@ window.BOOKS = [
         if (p) { seenAll++; correctAll += p.correct; }
       });
     });
-    html += '<hr style="border-color:#2a3b66;margin:10px 0;">';
+    html += '<hr style="border-color:#D8D2BC;margin:10px 0;">';
     html += '<div class="stat-line">累计练习：' + seenAll + ' / ' + totalAll + '</div>';
     html += '<div class="stat-line ok">累计答对：' + correctAll + ' 次</div>';
     $("summaryContent").innerHTML = html;

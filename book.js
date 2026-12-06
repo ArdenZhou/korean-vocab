@@ -279,7 +279,7 @@
     else if (d.full) txt = "本课已下载，可离线播放";
     else if (d.hit > 0) txt = "已下载 " + d.hit + " / " + d.total + " 段";
     else txt = "本课未下载，在线播放";
-    box.innerHTML = '<div style="font-size:0.82rem;color:#9aa;">' + esc(txt) + "</div>" +
+    box.innerHTML = '<div style="font-size:0.82rem;color:#6F6B5E;">' + esc(txt) + "</div>" +
       '<div class="bk-row"><button class="bk-btn primary" id="plDlBtn">' +
       (d && d.full ? "删除本课下载" : (d && d.busy ? "下载中…" : "下载本课")) +
       '</button><button class="bk-btn" id="plDlAll">下载下一课</button></div>';
@@ -538,7 +538,7 @@
       '  <div id="bkLessonGrid" class="bk-grid"></div>',
       '  <div id="bkGrammarWrap" class="hidden">',
       '    <div class="bk-card" style="padding:10px;">',
-      '      <label style="font-size:0.78rem;color:#8b9bb4;">按课筛选</label>',
+      '      <label style="font-size:0.78rem;color:#6F6B5E;">按课筛选</label>',
       '      <select id="bkGrammarLesson" style="width:100%;margin-top:6px;"></select>',
       '    </div>',
       '    <div class="bk-card" id="bkGrammarList"></div>',
@@ -741,23 +741,23 @@
     if (!card) return;
     var items = wrongItems();
     if (!items.length) {
-      card.innerHTML = '<div style="font-size:0.9rem;color:#cdd;">📕 句子错题</div>' +
-        '<div style="font-size:0.8rem;color:#8b9bb4;margin-top:6px;">还没有错句。做一次「听写」，答错的句子会自动收进来。</div>';
+      card.innerHTML = '<div style="font-size:0.9rem;color:#4A4B44;">📕 句子错题</div>' +
+        '<div style="font-size:0.8rem;color:#6F6B5E;margin-top:6px;">还没有错句。做一次「听写」，答错的句子会自动收进来。</div>';
       return;
     }
     var top = items.slice(0, 3).map(function (e) {
-      return '<div style="font-size:0.84rem;color:#cdd;margin-top:4px;">· ' +
-        esc(e.cn || e.ko) + ' <span style="color:#f87171;">错 ' + e.wrong + " 次</span></div>";
+      return '<div style="font-size:0.84rem;color:#4A4B44;margin-top:4px;">· ' +
+        esc(e.cn || e.ko) + ' <span style="color:#B03A2E;">错 ' + e.wrong + " 次</span></div>";
     }).join("");
-    card.innerHTML = '<div style="font-size:0.9rem;color:#cdd;">📕 句子错题 <span style="color:#4ade80;">' + items.length + "</span> 句</div>" +
+    card.innerHTML = '<div style="font-size:0.9rem;color:#4A4B44;">📕 句子错题 <span style="color:#8A6D00;">' + items.length + "</span> 句</div>" +
       top + '<div class="bk-row"><button class="bk-btn primary" id="bkWrongReview">复习错句</button></div>';
   }
 
   function renderStorageCard() {
     var card = $("bkStorageCard");
     if (!card) return;
-    var base = '<div style="font-size:0.9rem;color:#cdd;">💾 离线空间</div>' +
-      '<div id="bkStorageText" style="font-size:0.8rem;color:#8b9bb4;margin-top:6px;">检查中…</div>';
+    var base = '<div style="font-size:0.9rem;color:#4A4B44;">💾 离线空间</div>' +
+      '<div id="bkStorageText" style="font-size:0.8rem;color:#6F6B5E;margin-top:6px;">检查中…</div>';
     card.innerHTML = base;
     if (!navigator.storage || !navigator.storage.estimate) {
       $("bkStorageText").textContent = "此浏览器不支持容量查询；下载按钮仍可使用。";
@@ -1023,7 +1023,7 @@
       (ok ? "✓ 正确" : "✗ 不对") + "</div>";
     if (!ok && userText) html += '<div class="yours">你的答案：' + esc(userText) + "</div>";
     html += '<div class="ans">' + esc(it.ko) + "</div>";
-    if (it.cn) html += '<div style="color:#9aa;font-size:0.84rem;">' + esc(it.cn) + "</div>";
+    if (it.cn) html += '<div style="color:#6F6B5E;font-size:0.84rem;">' + esc(it.cn) + "</div>";
     $("dcResult").innerHTML = html;
     $("dcResult").classList.remove("hidden");
     $("dcSubmit").classList.add("hidden");
@@ -1247,7 +1247,7 @@
       var D = state.dictate;
       if (!D) return;
       $("dcResult").classList.remove("hidden");
-      $("dcResult").innerHTML = '<div style="color:#4ade80;font-size:1.05rem;white-space:pre-line;">' +
+      $("dcResult").innerHTML = '<div style="color:#8A6D00;font-size:1.05rem;white-space:pre-line;">' +
         esc(D.sectionText) + "</div>";
       $("dcRevealText").classList.add("hidden");
       $("dcSelfOk").classList.remove("hidden");
