@@ -92,7 +92,8 @@
     sectionIndex: 0,
     grammarLesson: 0,
     recite: null,
-    dictate: null
+    dictate: null,
+    playerTextOpen: false
   };
   var dlState = {};
   var P = readJSON(LS_PLAYER, { lesson: 1, seq: 1, time: 0, rate: 1, loop: "list" });
@@ -324,9 +325,68 @@
         '<div class="info"><div class="lb">' + esc(t.label) + "</div>" +
         '<div class="mt">' + fmt(t.dur) + " · " + kindLabel(t) + "</div></div>" +
         dl + "</div>";
+      if (t.seq === P.seq) {
+        var sec = sectionForTrack(t);
+        if (sec && sec.rows && sec.rows.length) {
+          html += '<div class="pl-text-toggle-wrap"><button class="pl-text-toggle" data-text-toggle="1">' +
+            (state.playerTextOpen ? "📖 收起原文" : "📖 展开原文") + "</button></div>";
+          if (state.playerTextOpen) html += textHtmlForTrack(t);
+        } else {
+          html += '<div class="pl-text-note">本段是补充音频，没有对应课文。</div>';
+        }
+      }
     });
     html += "</div>";
     box.innerHTML = html;
+  }
+
+  function sectionForTrack(t) {
+    var L = lessonMap[t.lesson];
+    var si = (t.si == null ? -1 : parseInt(t.si, 10));
+    if (!L || si < 0 || !L.sections || !L.sections[si]) return null;
+    return L.sections[si];
+  }
+
+  function rowsForTrack(sec, t) {
+    if (!sec || !sec.rows || !sec.rows.length) return [];
+    var label = String(t.label || "").replace(/\s+/g, "");
+    var groups = {};
+    sec.rows.forEach(function (r) {
+      if (r.group) groups[String(r.group).replace(/\s+/g, "")] = true;
+    });
+    if (label && groups[label]) {
+      var picked = sec.rows.filter(function (r) {
+        return r.kind === "text" && String(r.group || "").replace(/\s+/g, "") === label;
+      });
+      if (picked.length) return picked;
+    }
+    return sec.rows;
+  }
+
+  function textHtmlForTrack(t) {
+    var sec = sectionForTrack(t);
+    if (!sec) return '<div class="pl-text-note">本段是补充音频，没有对应课文。</div>';
+    var rows = rowsForTrack(sec, t).filter(function (r) { return !!(r.ko || r.cn); });
+    if (!rows.length) return '<div class="pl-text-note">本段没有可显示的课文。</div>';
+    var html = '<div class="pl-text"><div class="pl-text-title">本段原文 · ' + esc(sec.title) + "</div>";
+    var lastGroup = "";
+    rows.forEach(function (r) {
+      if (r.kind === "marker") {
+        html += '<div class="pl-text-marker">' + esc(r.cn || r.ko) + "</div>";
+        return;
+      }
+      var g = r.group || "";
+      if (g && g !== lastGroup) {
+        lastGroup = g;
+        html += '<div class="pl-text-group">' + esc(g) + "</div>";
+      }
+      html += '<div class="pl-text-line">';
+      if (r.cn) html += '<div class="pl-text-cn">' + esc(r.cn) + "</div>";
+      if (r.ko) html += '<div class="pl-text-ko">' + esc(r.ko) + "</div>";
+      html += "</div>";
+    });
+    html += "</div>";
+    return html;
   }
 
   function updateDownloadInfo() {
@@ -1248,6 +1308,13 @@
       updatePlayerUI();
     });
     $("plPlaylist").addEventListener("click", function (e) {
+      var tb = e.target.closest("[data-text-toggle]");
+      if (tb) {
+        e.preventDefault();
+        state.playerTextOpen = !state.playerTextOpen;
+        renderPlaylist();
+        return;
+      }
       var b = e.target.closest("[data-pl-seq]");
       if (!b) return;
       setTrack(P.lesson, parseInt(b.dataset.plSeq, 10), true);

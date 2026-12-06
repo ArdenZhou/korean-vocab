@@ -373,6 +373,39 @@ body.book-mode > h1 { display: none; }
 .pl-track.active .lb { color: var(--accent); }
 .pl-track .dl-mark { color: var(--success); font-size: 0.68rem; }
 
+/* 听音页：按需展开当前段原文 */
+.pl-text-toggle-wrap { padding: 4px 8px 6px; }
+.pl-text-toggle {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.pl-text { border-top: 1px dashed var(--line); padding: 8px 8px 2px; }
+.pl-text-title { font-size: 0.76rem; color: var(--accent); margin: 2px 0 6px; }
+.pl-text-group {
+  font-size: 0.76rem;
+  color: var(--accent);
+  border-left: 2px solid var(--accent);
+  padding-left: 6px;
+  margin: 8px 0 4px;
+}
+.pl-text-marker { font-size: 0.72rem; color: var(--info); margin: 6px 0 2px; }
+.pl-text-line { padding: 4px 0; border-bottom: 1px solid var(--line-soft); }
+.pl-text-line:last-child { border-bottom: 0; }
+.pl-text-cn { font-size: 0.74rem; color: var(--muted); line-height: 1.4; white-space: pre-line; }
+.pl-text-ko {
+  font-size: 0.92rem;
+  color: var(--ink);
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.pl-text-note { padding: 8px 8px 4px; font-size: 0.76rem; color: var(--muted); }
+
 /* 背诵 */
 .bk-progress { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
 .rc-card {
