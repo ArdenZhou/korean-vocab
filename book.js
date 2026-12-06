@@ -12,6 +12,66 @@
   var LS_WRONG = "hangeul_book_wrong_v1";
   var LS_PLAYER = "hangeul_player_v1";
   var LS_TAB = "hangeul_tab_v1";
+  var LS_THEME = "hangeul_theme_v1";
+  var THEME_LIST = [
+    { name: "奶油", dots: ["#F7F2E7", "#F0DA5A", "#33342F"] },
+    { name: "清爽", dots: ["#F2F4F2", "#50B56A", "#222222"] },
+    { name: "青柠", dots: ["#F7F7F7", "#CDFE67", "#252726"] },
+    { name: "夜紫", dots: ["#070E18", "#6E3BFF", "#FFC635"] },
+    { name: "莓果", dots: ["#F7F7FD", "#FF9BB3", "#6353AC"] },
+    { name: "复古", dots: ["#F3EDD1", "#E24B2A", "#0F1616"] },
+    { name: "电紫", dots: ["#F6F1FF", "#7850EE", "#1F1244"] },
+    { name: "旅行", dots: ["#F9F2EF", "#F98C53", "#3A2E2A"] }
+  ];
+
+  function currentTheme() {
+    var t = parseInt(document.documentElement.dataset.theme || "0", 10);
+    return (isNaN(t) || t < 0 || t >= THEME_LIST.length) ? 0 : t;
+  }
+  function themeSwatchesHtml() {
+    return THEME_LIST.map(function (t, i) {
+      return '<button type="button" class="theme-swatch" data-theme="' + i + '" title="' + t.name + '">' +
+        '<span class="theme-dots"><i style="background:' + t.dots[0] + '"></i>' +
+        '<i style="background:' + t.dots[1] + '"></i><i style="background:' + t.dots[2] + '"></i></span>' +
+        '<span class="theme-name">' + t.name + '</span></button>';
+    }).join("");
+  }
+  function renderThemeCards() {
+    var cur = currentTheme();
+    ["bkThemeSwatches", "homeThemeSwatches"].forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      box.innerHTML = themeSwatchesHtml();
+      box.querySelectorAll(".theme-swatch").forEach(function (b) {
+        b.classList.toggle("active", parseInt(b.dataset.theme, 10) === cur);
+        b.addEventListener("click", function () { applyTheme(parseInt(b.dataset.theme, 10)); });
+      });
+    });
+    if ($("bkThemeName")) $("bkThemeName").textContent = THEME_LIST[cur].name;
+    if ($("homeThemeName")) $("homeThemeName").textContent = THEME_LIST[cur].name;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      var bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+      if (bg) meta.setAttribute("content", bg);
+    }
+  }
+  function applyTheme(i) {
+    if (isNaN(i) || i < 0 || i >= THEME_LIST.length) i = 0;
+    document.documentElement.dataset.theme = String(i);
+    try { localStorage.setItem(LS_THEME, String(i)); } catch (e) {}
+    renderThemeCards();
+  }
+  function ensureHomeThemeCard() {
+    var home = $("home");
+    if (!home || $("homeThemeCard")) return;
+    var card = document.createElement("div");
+    card.className = "card";
+    card.id = "homeThemeCard";
+    card.innerHTML = '<div class="theme-head"><span>🎨 配色</span><span id="homeThemeName"></span></div>' +
+      '<div class="theme-swatches" id="homeThemeSwatches"></div>';
+    home.appendChild(card);
+  }
+
   var CACHE_NAME = "book-audio-v1";
 
   var APP_VIEWS = ["home", "studyView", "quizView", "summaryView", "wrongbookView"];
@@ -279,7 +339,7 @@
     else if (d.full) txt = "本课已下载，可离线播放";
     else if (d.hit > 0) txt = "已下载 " + d.hit + " / " + d.total + " 段";
     else txt = "本课未下载，在线播放";
-    box.innerHTML = '<div style="font-size:0.82rem;color:#6F6B5E;">' + esc(txt) + "</div>" +
+    box.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">' + esc(txt) + "</div>" +
       '<div class="bk-row"><button class="bk-btn primary" id="plDlBtn">' +
       (d && d.full ? "删除本课下载" : (d && d.busy ? "下载中…" : "下载本课")) +
       '</button><button class="bk-btn" id="plDlAll">下载下一课</button></div>';
@@ -531,6 +591,10 @@
       '<div id="bookHome" class="bk-view hidden">',
       '  <div class="bk-head"><div><h2>课本 <span class="ko">교재</span></h2>',
       '    <div class="bk-sub">首尔大学韩国语 1 · 16 课 · 857 词</div></div></div>',
+      '  <div class="bk-card" id="bkThemeCard">',
+      '    <div class="theme-head"><span>🎨 配色</span><span id="bkThemeName"></span></div>',
+      '    <div class="theme-swatches" id="bkThemeSwatches"></div>',
+      '  </div>',
       '  <div class="bk-seg" id="bkHomeTabs">',
       '    <button data-bt="lessons" class="active">课文</button>',
       '    <button data-bt="grammar">语法表</button>',
@@ -538,7 +602,7 @@
       '  <div id="bkLessonGrid" class="bk-grid"></div>',
       '  <div id="bkGrammarWrap" class="hidden">',
       '    <div class="bk-card" style="padding:10px;">',
-      '      <label style="font-size:0.78rem;color:#6F6B5E;">按课筛选</label>',
+      '      <label style="font-size:0.78rem;color:var(--muted);">按课筛选</label>',
       '      <select id="bkGrammarLesson" style="width:100%;margin-top:6px;"></select>',
       '    </div>',
       '    <div class="bk-card" id="bkGrammarList"></div>',
@@ -741,23 +805,23 @@
     if (!card) return;
     var items = wrongItems();
     if (!items.length) {
-      card.innerHTML = '<div style="font-size:0.9rem;color:#4A4B44;">📕 句子错题</div>' +
-        '<div style="font-size:0.8rem;color:#6F6B5E;margin-top:6px;">还没有错句。做一次「听写」，答错的句子会自动收进来。</div>';
+      card.innerHTML = '<div style="font-size:0.9rem;color:var(--ink-soft);">📕 句子错题</div>' +
+        '<div style="font-size:0.8rem;color:var(--muted);margin-top:6px;">还没有错句。做一次「听写」，答错的句子会自动收进来。</div>';
       return;
     }
     var top = items.slice(0, 3).map(function (e) {
-      return '<div style="font-size:0.84rem;color:#4A4B44;margin-top:4px;">· ' +
-        esc(e.cn || e.ko) + ' <span style="color:#B03A2E;">错 ' + e.wrong + " 次</span></div>";
+      return '<div style="font-size:0.84rem;color:var(--ink-soft);margin-top:4px;">· ' +
+        esc(e.cn || e.ko) + ' <span style="color:var(--danger-soft);">错 ' + e.wrong + " 次</span></div>";
     }).join("");
-    card.innerHTML = '<div style="font-size:0.9rem;color:#4A4B44;">📕 句子错题 <span style="color:#8A6D00;">' + items.length + "</span> 句</div>" +
+    card.innerHTML = '<div style="font-size:0.9rem;color:var(--ink-soft);">📕 句子错题 <span style="color:var(--accent);">' + items.length + "</span> 句</div>" +
       top + '<div class="bk-row"><button class="bk-btn primary" id="bkWrongReview">复习错句</button></div>';
   }
 
   function renderStorageCard() {
     var card = $("bkStorageCard");
     if (!card) return;
-    var base = '<div style="font-size:0.9rem;color:#4A4B44;">💾 离线空间</div>' +
-      '<div id="bkStorageText" style="font-size:0.8rem;color:#6F6B5E;margin-top:6px;">检查中…</div>';
+    var base = '<div style="font-size:0.9rem;color:var(--ink-soft);">💾 离线空间</div>' +
+      '<div id="bkStorageText" style="font-size:0.8rem;color:var(--muted);margin-top:6px;">检查中…</div>';
     card.innerHTML = base;
     if (!navigator.storage || !navigator.storage.estimate) {
       $("bkStorageText").textContent = "此浏览器不支持容量查询；下载按钮仍可使用。";
@@ -1023,7 +1087,7 @@
       (ok ? "✓ 正确" : "✗ 不对") + "</div>";
     if (!ok && userText) html += '<div class="yours">你的答案：' + esc(userText) + "</div>";
     html += '<div class="ans">' + esc(it.ko) + "</div>";
-    if (it.cn) html += '<div style="color:#6F6B5E;font-size:0.84rem;">' + esc(it.cn) + "</div>";
+    if (it.cn) html += '<div style="color:var(--muted);font-size:0.84rem;">' + esc(it.cn) + "</div>";
     $("dcResult").innerHTML = html;
     $("dcResult").classList.remove("hidden");
     $("dcSubmit").classList.add("hidden");
@@ -1247,7 +1311,7 @@
       var D = state.dictate;
       if (!D) return;
       $("dcResult").classList.remove("hidden");
-      $("dcResult").innerHTML = '<div style="color:#8A6D00;font-size:1.05rem;white-space:pre-line;">' +
+      $("dcResult").innerHTML = '<div style="color:var(--accent);font-size:1.05rem;white-space:pre-line;">' +
         esc(D.sectionText) + "</div>";
       $("dcRevealText").classList.add("hidden");
       $("dcSelfOk").classList.remove("hidden");
@@ -1292,6 +1356,8 @@
 
   function init() {
     buildShell();
+    ensureHomeThemeCard();
+    renderThemeCards();
     bind();
     initMediaSession();
     // 恢复上次播放位置（不自动播放）
