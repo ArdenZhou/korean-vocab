@@ -41,38 +41,44 @@
   }
   function renderThemeCards() {
     var cur = currentTheme();
-    ["bkThemeSwatches", "homeThemeSwatches"].forEach(function (id) {
-      var box = $(id);
-      if (!box) return;
+    var box = $("themeSwatches");
+    if (box) {
       box.innerHTML = themeSwatchesHtml();
       box.querySelectorAll(".theme-swatch").forEach(function (b) {
         b.classList.toggle("active", parseInt(b.dataset.theme, 10) === cur);
-        b.addEventListener("click", function () { applyTheme(parseInt(b.dataset.theme, 10)); });
+        b.addEventListener("click", function () {
+          applyTheme(parseInt(b.dataset.theme, 10));
+          hideThemePop();
+        });
       });
-    });
-    if ($("bkThemeName")) $("bkThemeName").textContent = THEME_LIST[cur].name;
-    if ($("homeThemeName")) $("homeThemeName").textContent = THEME_LIST[cur].name;
+    }
+    if ($("themeName")) $("themeName").textContent = THEME_LIST[cur].name;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
       if (bg) meta.setAttribute("content", bg);
     }
   }
+  function showThemePop() {
+    var pop = $("themePop");
+    if (!pop) return;
+    renderThemeCards();
+    pop.classList.remove("hidden");
+    var btn = $("themeBtn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+  }
+  function hideThemePop() {
+    var pop = $("themePop");
+    if (!pop) return;
+    pop.classList.add("hidden");
+    var btn = $("themeBtn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
   function applyTheme(i) {
     if (isNaN(i) || i < 0 || i >= THEME_LIST.length) i = 0;
     document.documentElement.dataset.theme = String(i);
     try { localStorage.setItem(LS_THEME, String(i)); } catch (e) {}
     renderThemeCards();
-  }
-  function ensureHomeThemeCard() {
-    var home = $("home");
-    if (!home || $("homeThemeCard")) return;
-    var card = document.createElement("div");
-    card.className = "card";
-    card.id = "homeThemeCard";
-    card.innerHTML = '<div class="theme-head"><span>🎨 配色</span><span id="homeThemeName"></span></div>' +
-      '<div class="theme-swatches" id="homeThemeSwatches"></div>';
-    home.appendChild(card);
   }
 
   var CACHE_NAME = "book-audio-v1";
@@ -442,11 +448,10 @@
     var bar = $("miniBar");
     if (!bar) return;
     var t = currentTrack();
-    if (!t || audio.paused || state.view === "playerView") {
-      bar.classList.add("hidden");
-      return;
-    }
-    bar.classList.remove("hidden");
+    var hidden = (!t || audio.paused || state.view === "playerView");
+    bar.classList.toggle("hidden", hidden);
+    document.body.classList.toggle("has-mini", !hidden);
+    if (hidden) return;
     $("miniTitle").textContent = (t.lesson ? "第" + t.lesson + "课 · " : "") + t.label;
     $("miniPlay").textContent = audio.paused ? "▶" : "⏸";
   }
@@ -662,6 +667,22 @@
       '<button data-tab="player"><span class="ico">🎧</span>听音</button>';
     document.body.appendChild(nav);
 
+    var themeBtn = document.createElement("button");
+    themeBtn.id = "themeBtn";
+    themeBtn.type = "button";
+    themeBtn.title = "配色";
+    themeBtn.setAttribute("aria-label", "配色");
+    themeBtn.setAttribute("aria-expanded", "false");
+    themeBtn.textContent = "🎨";
+    document.body.appendChild(themeBtn);
+
+    var themePop = document.createElement("div");
+    themePop.id = "themePop";
+    themePop.className = "hidden";
+    themePop.innerHTML = '<div class="theme-head"><span>配色</span><span id="themeName"></span></div>' +
+      '<div class="theme-swatches" id="themeSwatches"></div>';
+    document.body.appendChild(themePop);
+
     var mini = document.createElement("div");
     mini.id = "miniBar";
     mini.className = "hidden";
@@ -675,10 +696,6 @@
       '<div id="bookHome" class="bk-view hidden">',
       '  <div class="bk-head"><div><h2>课本 <span class="ko">교재</span></h2>',
       '    <div class="bk-sub">首尔大学韩国语 1 · 16 课 · 857 词</div></div></div>',
-      '  <div class="bk-card" id="bkThemeCard">',
-      '    <div class="theme-head"><span>🎨 配色</span><span id="bkThemeName"></span></div>',
-      '    <div class="theme-swatches" id="bkThemeSwatches"></div>',
-      '  </div>',
       '  <div class="bk-seg" id="bkHomeTabs">',
       '    <button data-bt="lessons" class="active">课文</button>',
       '    <button data-bt="grammar">语法表</button>',
@@ -1242,6 +1259,20 @@
       else showPlayer();
     });
 
+    $("themeBtn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      var pop = $("themePop");
+      if (!pop) return;
+      if (pop.classList.contains("hidden")) showThemePop();
+      else hideThemePop();
+    });
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("#themePop") && !e.target.closest("#themeBtn")) hideThemePop();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") hideThemePop();
+    });
+
     $("miniPlay").addEventListener("click", function () {
       if (audio.paused) audio.play(); else audio.pause();
     });
@@ -1457,7 +1488,6 @@
 
   function init() {
     buildShell();
-    ensureHomeThemeCard();
     renderThemeCards();
     bind();
     initMediaSession();

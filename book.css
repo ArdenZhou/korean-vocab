@@ -120,7 +120,8 @@ html[data-theme="7"] {
   --overlay: rgba(58, 46, 42, 0.97); --on-accent: #3A2E2A;
 }
 
-body.has-tabbar { padding-bottom: 78px; }
+body.has-tabbar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+body.has-tabbar.has-mini { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 body.book-mode > h1 { display: none; }
 
 /* 正在播放的迷你条 */
@@ -505,6 +506,39 @@ body.book-mode > h1 { display: none; }
 #miniBar #miniTitle { color: var(--player-text); }
 #miniBar button { background: var(--player-control); border-color: var(--player-line); color: var(--player-text); }
 .bk-toast { background: var(--overlay); border-color: var(--player-line); color: var(--player-text); }
+
+/* 配色：右上角小按钮 + 弹出选择 */
+#themeBtn {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  z-index: 130;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+#themePop {
+  position: fixed;
+  top: calc(54px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  z-index: 131;
+  width: 196px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+#themePop .theme-swatches { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+#themePop .theme-swatch { padding: 5px 3px; }
+#themePop .theme-name { font-size: 0.58rem; }
 
 /* 配色选择器 */
 .theme-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; color: var(--ink-soft); }
