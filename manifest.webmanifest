@@ -1,7 +1,7 @@
 {
-  "name": "韩语课本复习",
-  "short_name": "韩语复习",
-  "description": "首尔大学韩国语 1 · 骑行听音、看屏背诵与听写",
+  "name": "首尔大韩国语",
+  "short_name": "首尔大韩国语",
+  "description": "首尔大韩国语 · 单词、课本与听写",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>韩语记单词</title>
+<title>首尔大韩国语</title>
 <link rel="stylesheet" href="book.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F7F2E7">
@@ -186,7 +186,7 @@
 </style>
 </head>
 <body>
-<h1>韩语记单词 <span class="ko">한국어</span></h1>
+<h1>首尔大韩国语 <span class="ko">한국어</span></h1>
 
 <!-- 错误提示（正常时不显示，用于诊断） -->
 <div id="errorBox" style="display:none;background:var(--danger-bg);border:1px solid var(--danger);border-radius:8px;padding:10px;margin:8px 0;font-size:0.85rem;color:var(--danger-ink);white-space:pre-wrap;word-break:break-all;"></div>
@@ -13406,7 +13406,7 @@ window.BOOKS = [
 
   function ghCreateGist(token, data) {
     return ghApi("POST", "/gists", token, {
-      description: "韩语记单词 同步数据",
+      description: "首尔大韩国语 同步数据",
       public: false,
       files: { "sync-data.json": { content: JSON.stringify(data) } }
     }).then(function (r) { return r.id; });
@@ -13430,7 +13430,7 @@ window.BOOKS = [
   function ghFindGist(token) {
     return ghApi("GET", "/gists?per_page=100", token).then(function (gists) {
       for (var i = 0; i < gists.length; i++) {
-        if (gists[i].description === "韩语记单词 同步数据") {
+        if (gists[i].description === "首尔大韩国语 同步数据" || gists[i].description === "韩语记单词 同步数据") {
           return gists[i].id;
         }
       }
@@ -14337,9 +14337,9 @@ window.BOOKS = [
     canvas.width = w;
     canvas.height = 200;
     drawCtx = canvas.getContext("2d");
-    drawCtx.fillStyle = "#fff";
+    drawCtx.fillStyle = "#ffffff";
     drawCtx.fillRect(0, 0, canvas.width, canvas.height);
-    drawCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--canvas-ink") || "var(--ink)";
+    drawCtx.strokeStyle = "#202020";
     drawCtx.lineWidth = 3;
     drawCtx.lineCap = "round";
     drawCtx.lineJoin = "round";
@@ -14364,8 +14364,9 @@ window.BOOKS = [
   function clearDraw() {
     var canvas = $("drawCanvas");
     if (!canvas || !drawCtx) return;
-    drawCtx.fillStyle = "#fff";
+    drawCtx.fillStyle = "#ffffff";
     drawCtx.fillRect(0, 0, canvas.width, canvas.height);
+    drawCtx.strokeStyle = "#202020";
     hasDrawn = false;
   }
   $("drawClear").addEventListener("click", clearDraw);
