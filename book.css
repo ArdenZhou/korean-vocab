@@ -381,9 +381,21 @@ body.book-mode > h1 { display: none; }
 /* 语法表 */
 .bk-grammar-item { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .bk-grammar-item:last-child { border-bottom: 0; }
-.bk-grammar-item .g-top { display: flex; justify-content: space-between; gap: 8px; }
-.bk-grammar-item .g-point { font-size: 1rem; color: var(--accent); }
-.bk-grammar-item .g-no { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.bk-grammar-item .g-top { display: flex; align-items: flex-start; gap: 8px; }
+.bk-grammar-item .g-point { font-size: 1rem; color: var(--accent); line-height: 1.45; }
+.bk-grammar-item .g-no {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
 .bk-grammar-item .g-pat { margin-top: 6px; font-size: 0.84rem; color: var(--ink-soft); line-height: 1.55; }
 .bk-grammar-item .g-lab { color: var(--info); }
 

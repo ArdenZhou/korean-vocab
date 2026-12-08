@@ -967,8 +967,9 @@
     if (!items.length) { list.innerHTML = '<div class="bk-note">这一课没有语法条目</div>'; return; }
     var html = "";
     items.forEach(function (g) {
+      var no = g.no ? '<span class="g-no">' + esc(g.no) + "</span>" : "";
       html += '<div class="bk-grammar-item"><div class="g-top"><div class="g-point">' +
-        esc(g.point) + '</div><div class="g-no">' + esc(g.no) + "</div></div>";
+        no + esc(g.point) + "</div></div>";
       (g.patterns || []).forEach(function (p) {
         if (p.type) html += '<div class="g-pat"><span class="g-lab">类型：</span>' + esc(p.type) + "</div>";
         if (p.content) html += '<div class="g-pat">' + esc(p.content) + "</div>";
