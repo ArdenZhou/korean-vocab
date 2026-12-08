@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F7F2E7">
 <meta name="mobile-web-app-capable" content="yes">
-<script>try{var t=localStorage.getItem("hangeul_theme_v1");if(t!==null)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var t=localStorage.getItem("hangeul_theme_v1");document.documentElement.dataset.theme=t===null?"0":t;var m=localStorage.getItem("hangeul_daynight_v1");document.documentElement.dataset.mode=m==="night"?"night":"day";document.documentElement.style.colorScheme=m==="night"?"dark":"light";}catch(e){document.documentElement.dataset.theme="0";document.documentElement.dataset.mode="day";}</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { min-height: 100%; }
@@ -194,13 +194,13 @@
 <!-- ========== 首页 ========== -->
 <div id="home">
   <div class="card">
-    <label>选择课程</label>
-    <div class="lessons" id="lessonList"></div>
-  </div>
-  <div class="card">
     <label>🔍 查词典</label>
     <input type="text" id="searchInput" placeholder="输入韩文或中文，例如：나무 / 中国" style="width:100%;box-sizing:border-box;">
     <div id="searchResult" style="margin-top:8px;"></div>
+  </div>
+  <div class="card">
+    <label>选择课程</label>
+    <div class="lessons" id="lessonList"></div>
   </div>
   <div class="card">
     <label>模式选择</label>

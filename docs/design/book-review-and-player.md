@@ -142,6 +142,23 @@ BOOK_TEXT = {
 - `setTextMode()` 重新渲染后按当前段落滚动，不停止音频。
 - 只作用课文正文；目录、语法表、单词列表、播放器不受影响。
 
+### 8.1 日/夜层
+
+`<html>` 用两个独立属性：
+
+```text
+data-theme="0..7"     8 套配色
+data-mode="day|night" 日/夜
+```
+
+- `html[data-theme=N]` 是日间 token；`html[data-theme=N][data-mode="night"]` 是夜间 token。
+- 共 8 套日间 + 8 套夜间；夜紫日间为浅紫 `#F7F3FF`，夜间保留深紫 `#070E18`。
+- 不做 `prefers-color-scheme` 跟随；手动选择并保存。
+- `hangeul_daynight_v1` 与 `hangeul_theme_v1` 分开；首屏 inline script 同时恢复两者，设置 `color-scheme`，避免先亮后暗。
+- 🎨 弹层顶部是 `themeModes` 的日间/夜间按钮，下面 8 个 swatch；标题显示「夜紫 · 夜间」。
+- `applyMode()` 只改 `data-mode`、`color-scheme`、localStorage 和主题弹层，不改变配色。
+- 夜间 token 保留各主题强调色；正文、次级文字、按钮文字对比度全部 ≥4.5（实测最低 4.8）。
+
 ## 9. 语法表
 
 保留在课本首页，增加搜索输入：

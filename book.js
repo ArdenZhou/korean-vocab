@@ -19,12 +19,15 @@
     { name: "奶油", dots: ["#F7F2E7", "#F0DA5A", "#33342F"] },
     { name: "清爽", dots: ["#F2F4F2", "#50B56A", "#222222"] },
     { name: "青柠", dots: ["#F7F7F7", "#CDFE67", "#252726"] },
-    { name: "夜紫", dots: ["#070E18", "#6E3BFF", "#FFC635"] },
+    { name: "夜紫", dots: ["#F3EDFF", "#6E3BFF", "#FFC635"] },
     { name: "莓果", dots: ["#F7F7FD", "#FF9BB3", "#6353AC"] },
     { name: "复古", dots: ["#F3EDD1", "#E24B2A", "#0F1616"] },
     { name: "电紫", dots: ["#F6F1FF", "#7850EE", "#1F1244"] },
     { name: "旅行", dots: ["#F9F2EF", "#F98C53", "#3A2E2A"] }
   ];
+  var THEME_MODES = ["day", "night"];
+  var THEME_MODE_LABELS = { day: "日间", night: "夜间" };
+  var LS_THEME_MODE = "hangeul_daynight_v1";
   var UNIT_LABELS = [
     "单词", "语法和表达方式 1", "口语 1", "语法和表达方式 2",
     "口语 2", "听力 1", "听力 2"
@@ -35,6 +38,20 @@
   function currentTheme() {
     var t = parseInt(document.documentElement.dataset.theme || "0", 10);
     return (isNaN(t) || t < 0 || t >= THEME_LIST.length) ? 0 : t;
+  }
+  function currentMode() {
+    var m = document.documentElement.dataset.mode;
+    if (m === "day" || m === "night") return m;
+    try { m = localStorage.getItem(LS_THEME_MODE); } catch (e) {}
+    return m === "night" ? "night" : "day";
+  }
+  function modeLabel() { return THEME_MODE_LABELS[currentMode()] || "日间"; }
+  function applyMode(mode) {
+    if (THEME_MODES.indexOf(mode) < 0) mode = "day";
+    document.documentElement.dataset.mode = mode;
+    document.documentElement.style.colorScheme = mode === "night" ? "dark" : "light";
+    try { localStorage.setItem(LS_THEME_MODE, mode); } catch (e) {}
+    renderThemeCards();
   }
   function themeSwatchesHtml() {
     return THEME_LIST.map(function (t, i) {
@@ -57,7 +74,13 @@
         });
       });
     }
-    if ($("themeName")) $("themeName").textContent = THEME_LIST[cur].name;
+    var modes = $("themeModes");
+    if (modes) {
+      modes.querySelectorAll("button").forEach(function (b) {
+        b.classList.toggle("active", b.dataset.mode === currentMode());
+      });
+    }
+    if ($("themeName")) $("themeName").textContent = THEME_LIST[cur].name + " · " + modeLabel();
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
@@ -816,6 +839,10 @@
     themePop.id = "themePop";
     themePop.className = "hidden";
     themePop.innerHTML = '<div class="theme-head"><span>配色</span><span id="themeName"></span></div>' +
+      '<div class="theme-modes" id="themeModes">' +
+        '<button type="button" data-mode="day">日间</button>' +
+        '<button type="button" data-mode="night">夜间</button>' +
+      '</div>' +
       '<div class="theme-swatches" id="themeSwatches"></div>';
     document.body.appendChild(themePop);
 
@@ -1478,6 +1505,10 @@
       var pop = $("themePop");
       if (pop.classList.contains("hidden")) showThemePop(); else hideThemePop();
     });
+    $("themeModes").addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) applyMode(b.dataset.mode);
+    });
     document.addEventListener("click", function (e) {
       if (!e.target.closest("#themePop") && !e.target.closest("#themeBtn")) hideThemePop();
     });
@@ -1717,6 +1748,8 @@
 
   // ------------------------------------------------------------ 启动
   function init() {
+    document.documentElement.dataset.mode = currentMode();
+    document.documentElement.style.colorScheme = currentMode() === "night" ? "dark" : "light";
     buildShell();
     renderThemeCards();
     bind();
