@@ -100,6 +100,14 @@
 - 首屏脚本在绘制前恢复两个属性；`meta theme-color` 与 `color-scheme` 同步。
 - 弹层顶部是「日间 / 夜间」，下面仍是 8 个配色；显示「夜紫 · 夜间」这种名称。
 
+### R5.2 安装到桌面
+
+- 提供 PWA 安装：主屏幕图标、`display: standalone`、无地址栏。
+- 安卓/桌面使用 `beforeinstallprompt`；不支持时提示浏览器菜单安装。
+- iPhone/iPad 使用 Safari 的「分享 → 添加到主屏幕」，并显示对应提示。
+- 已安装（standalone）时隐藏安装卡片。
+- Service Worker 注册；应用壳可离线打开；教材音频仍按课下载。
+
 ## 5. 单词与词典
 
 ### R6 删除延世

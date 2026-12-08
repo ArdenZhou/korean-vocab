@@ -159,6 +159,18 @@ data-mode="day|night" 日/夜
 - `applyMode()` 只改 `data-mode`、`color-scheme`、localStorage 和主题弹层，不改变配色。
 - 夜间 token 保留各主题强调色；正文、次级文字、按钮文字对比度全部 ≥4.5（实测最低 4.8）。
 
+### 8.2 安装到桌面
+
+- `manifest.webmanifest`：`display: standalone`、`display_override`、`id: "./"`、192/512 图标、`start_url: "./index.html"`。
+- `index.html` 增加 `apple-touch-icon`、`apple-mobile-web-app-*` 元信息。
+- 页面底部注册 `sw.js`；壳缓存升级 `app-shell-v3`。
+- 首页 `installCard` 在非 standalone 时显示：
+  - `beforeinstallprompt` 可用时按钮调用原生安装；
+  - iOS 提示 Safari 分享 → 添加到主屏幕；
+  - 其他浏览器提示菜单「安装应用 / 添加到主屏幕」。
+- 安装后 `appinstalled` / `display-mode: standalone` 隐藏卡片。
+- 安装不是 App Store 上架；以后要真原生壳再用 Capacitor 包装。
+
 ## 9. 语法表
 
 保留在课本首页，增加搜索输入：

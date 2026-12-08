@@ -1,7 +1,7 @@
 /* 韩语课本复习 —— Service Worker
  * 应用壳：网络优先，离线回退缓存；教材音频：缓存优先（按课下载写入）。
  */
-var SHELL_CACHE = "app-shell-v2";
+var SHELL_CACHE = "app-shell-v3";
 var AUDIO_CACHE = "book-audio-v1";
 var DICT_CACHE = "krdict-v1";
 var SHELL = [

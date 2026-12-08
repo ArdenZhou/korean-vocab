@@ -6,8 +6,12 @@
 <title>首尔大韩国语</title>
 <link rel="stylesheet" href="book.css">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#F7F2E7">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="首尔大韩国语">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=localStorage.getItem("hangeul_theme_v1");document.documentElement.dataset.theme=t===null?"0":t;var m=localStorage.getItem("hangeul_daynight_v1");document.documentElement.dataset.mode=m==="night"?"night":"day";document.documentElement.style.colorScheme=m==="night"?"dark":"light";}catch(e){document.documentElement.dataset.theme="0";document.documentElement.dataset.mode="day";}</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -197,6 +201,10 @@
     <label>🔍 查词典</label>
     <input type="text" id="searchInput" placeholder="输入韩文或中文，例如：나무 / 中国" style="width:100%;box-sizing:border-box;">
     <div id="searchResult" style="margin-top:8px;"></div>
+  </div>
+  <div class="card" id="installCard" style="display:none;">
+    <button class="primary" id="installBtn" style="width:100%;padding:11px;font-size:0.95rem;">📲 安装到桌面</button>
+    <div id="installHint" style="font-size:0.78rem;color:var(--muted);margin-top:6px;line-height:1.5;"></div>
   </div>
   <div class="card">
     <label>选择课程</label>
@@ -14551,5 +14559,59 @@ window.BOOKS = [
 <script src="krdict.js"></script>
 <script src="book_data.js"></script>
 <script src="book.js"></script>
+<script>
+(function () {
+  "use strict";
+  var card = document.getElementById("installCard");
+  var btn = document.getElementById("installBtn");
+  var hint = document.getElementById("installHint");
+  var deferred = null;
+  function standalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function refresh() {
+    if (!card) return;
+    card.style.display = standalone() ? "none" : "";
+    if (hint) hint.textContent = isIOS()
+      ? "iPhone/iPad：Safari 分享 → 添加到主屏幕"
+      : "安卓/桌面：安装后从主屏幕打开，不显示地址栏";
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    refresh();
+  });
+  window.addEventListener("appinstalled", function () {
+    deferred = null;
+    if (card) card.style.display = "none";
+  });
+  if (btn) {
+    btn.addEventListener("click", function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; })
+          .catch(function () { deferred = null; });
+        return;
+      }
+      if (isIOS()) {
+        alert("在 Safari 中点击底部分享按钮，然后选「添加到主屏幕」。");
+      } else {
+        alert("打开浏览器菜单，选「安装应用」或「添加到主屏幕」。");
+      }
+    });
+  }
+  refresh();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
 </body>
 </html>
