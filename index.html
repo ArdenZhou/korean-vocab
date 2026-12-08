@@ -203,8 +203,9 @@
     <div id="searchResult" style="margin-top:8px;"></div>
   </div>
   <div class="card" id="installCard" style="display:none;">
-    <button class="primary" id="installBtn" style="width:100%;padding:11px;font-size:0.95rem;">📲 安装到桌面</button>
+    <button type="button" id="installBtn" style="width:100%;padding:11px;font-size:0.95rem;background:#2f6fed;color:#fff;border-color:#2f6fed;border-radius:9px;cursor:pointer;">📲 安装到桌面</button>
     <div id="installHint" style="font-size:0.78rem;color:var(--muted);margin-top:6px;line-height:1.5;"></div>
+    <button type="button" id="copyInstallLink" style="width:100%;margin-top:7px;padding:8px;font:inherit;font-size:0.78rem;background:var(--field);color:var(--ink-soft);border:1px solid var(--line);border-radius:8px;cursor:pointer;">复制链接，用 Chrome 打开</button>
   </div>
   <div class="card">
     <label>选择课程</label>
@@ -14565,7 +14566,9 @@ window.BOOKS = [
   var card = document.getElementById("installCard");
   var btn = document.getElementById("installBtn");
   var hint = document.getElementById("installHint");
+  var copy = document.getElementById("copyInstallLink");
   var deferred = null;
+
   function standalone() {
     return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
       window.navigator.standalone === true;
@@ -14574,12 +14577,27 @@ window.BOOKS = [
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   }
+  function isInApp() {
+    var ua = navigator.userAgent || "";
+    return /MicroMessenger|QQ\/|Weibo|XHS|Xiaohongshu|Instagram|FBAN|FBAV|Line\//i.test(ua) ||
+      (/Android/i.test(ua) && /; wv\)/i.test(ua));
+  }
+  function updateHint() {
+    if (!hint) return;
+    if (isInApp()) {
+      hint.textContent = "当前是微信/小红书等内置浏览器，不能安装；请点下面复制链接，改用 Chrome 打开。";
+    } else if (isIOS()) {
+      hint.textContent = "iPhone/iPad：Safari 分享 → 添加到主屏幕。";
+    } else if (deferred) {
+      hint.textContent = "点按钮安装；安装后从主屏幕图标打开，不显示地址栏。";
+    } else {
+      hint.textContent = "安卓 Chrome：右上角 ⋮ → 安装应用 / 添加到主屏幕。不要用内置浏览器。";
+    }
+  }
   function refresh() {
     if (!card) return;
     card.style.display = standalone() ? "none" : "";
-    if (hint) hint.textContent = isIOS()
-      ? "iPhone/iPad：Safari 分享 → 添加到主屏幕"
-      : "安卓/桌面：安装后从主屏幕打开，不显示地址栏";
+    updateHint();
   }
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
@@ -14598,18 +14616,36 @@ window.BOOKS = [
           .catch(function () { deferred = null; });
         return;
       }
-      if (isIOS()) {
+      if (isInApp()) {
+        alert("当前是内置浏览器，不能安装。请点「复制链接」，改用 Chrome 打开后再安装。");
+      } else if (isIOS()) {
         alert("在 Safari 中点击底部分享按钮，然后选「添加到主屏幕」。");
       } else {
-        alert("打开浏览器菜单，选「安装应用」或「添加到主屏幕」。");
+        alert("请用 Chrome 打开本页，点右上角 ⋮ → 「安装应用」或「添加到主屏幕」。");
+      }
+    });
+  }
+  if (copy) {
+    copy.addEventListener("click", function () {
+      var url = location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          alert("链接已复制，请到 Chrome 粘贴打开。");
+        }).catch(function () {
+          prompt("复制这个链接到 Chrome 打开：", url);
+        });
+      } else {
+        prompt("复制这个链接到 Chrome 打开：", url);
       }
     });
   }
   refresh();
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
+    var registerSW = function () {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
-    });
+    };
+    if (document.readyState === "complete") registerSW();
+    else window.addEventListener("load", registerSW);
   }
 })();
 </script>

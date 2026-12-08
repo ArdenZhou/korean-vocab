@@ -168,6 +168,7 @@ data-mode="day|night" 日/夜
   - `beforeinstallprompt` 可用时按钮调用原生安装；
   - iOS 提示 Safari 分享 → 添加到主屏幕；
   - 其他浏览器提示菜单「安装应用 / 添加到主屏幕」。
+- 内置浏览器（微信/小红书等）会被识别；安装按钮固定蓝色、永不 disabled，并显示「复制链接，用 Chrome 打开」。
 - 安装后 `appinstalled` / `display-mode: standalone` 隐藏卡片。
 - 安装不是 App Store 上架；以后要真原生壳再用 Capacitor 包装。
 
