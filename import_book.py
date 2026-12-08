@@ -30,6 +30,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOOK_ROOT = "/Users/zhoujiayi/Desktop/学习/韩语/首尔大学韩国语"
 XLSX_PATH = os.path.join(BOOK_ROOT, "首尔大学韩国语1（总结 有音频）.xlsx")
+GRAMMAR_XLSX_PATH = os.path.join(BOOK_ROOT, "首尔大学韩国语1（总结）.xlsx")
 MP3_DIRS = [
     os.path.join(BOOK_ROOT, "首尔大学韩国语1学生用书1-8课MP3"),
     os.path.join(BOOK_ROOT, "首尔大学韩国语1学生用书9-16课MP3"),
@@ -460,8 +461,13 @@ def main():
             w.writerow([x["lesson"], x["word"], x["explain"], x["pos"], x["note"]])
 
     # ---------- 语法表
-    grammar_cells, _ = sheet_cells(z, dict(sheets)["语法表"], ss)
+    # 语法表以「总结」版为准；正文/音频仍使用带内嵌音频的版本。
+    gz = zipfile.ZipFile(GRAMMAR_XLSX_PATH)
+    gss = shared_strings(gz)
+    gsheets = dict(workbook_sheets(gz))
+    grammar_cells, _ = sheet_cells(gz, gsheets["语法表"], gss)
     grammar = parse_grammar(grammar_cells)
+    gz.close()
 
     # ---------- 音轨索引
     tracks, index = build_track_index()
@@ -578,6 +584,28 @@ def main():
                     meta["section_audio"] = True
                     meta["label"] = sec["raw"]
 
+    # 用户确认：L05_03 / Trk_52 是第 5 课口语 1，不是语法 1 整段。
+    l5_path = next(path for n, title, path in lesson_sheets if n == 5)
+    l5_cells, _ = sheet_cells(z, l5_path, ss)
+    l5_cn, l5_ko = detect_text_cols(l5_cells)
+    l5_sections = parse_lesson_rows(l5_cells, l5_cn, l5_ko)
+    l5_speaking1 = next(i for i, sec in enumerate(l5_sections)
+                        if sec["kind"] == "speaking" and sec["num"] == "1")
+    for ti, meta in track_meta.items():
+        if meta["lesson"] == 5 and tracks[ti]["name"] == "Seoul Univ_1A_Trk_52.mp3":
+            meta["section"] = l5_sections[l5_speaking1]
+            meta["si"] = l5_speaking1
+            meta["label"] = "5-口语1"
+            meta["kind"] = "speaking"
+            meta["group"] = ""
+            meta["section_audio"] = False
+    # 移走 Trk_52 后，5-语法和表达方式1 只剩两个语法点，没有整段音轨。
+    for ti, meta in track_meta.items():
+        if meta["lesson"] == 5 and meta["si"] == 0:
+            meta["section_audio"] = False
+            if meta.get("group"):
+                meta["label"] = meta["group"]
+
     # ---------- 未标注音轨归课
     all_matched = set()
     for s in matched.values():
@@ -686,11 +714,13 @@ def main():
                 "trackSeq": [t["seq"] for t in sec_tracks],
             })
         extras = [t for t in track_by_lesson.get(n, []) if t["kind"] == "extra"]
-        for t in extras:
+        for k, t in enumerate(extras, 1):
+            extra_title = "发音 %d" % k if n else "预备/附录"
+            t["label"] = extra_title
             out_sections.append({
                 "id": "l%02dx%d" % (n, t["seq"]),
                 "type": "extra",
-                "title": "补充音频 %d" % t["seq"] if n else "预备/附录",
+                "title": extra_title,
                 "rows": [],
                 "trackSeq": [t["seq"]],
             })

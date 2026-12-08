@@ -1,209 +1,185 @@
-# 设计：课本数据、听音播放器与复习界面
+# 设计：课本、七单位播放器、跟随与本地词典
 
 ## 1. 总体结构
 
-沿用现有单页 App，不引入构建工具。新增三个底部标签：**单词**（现有首页）、**课本**、**听音**。
+单页静态 App，不引入构建工具。底部只有两个 tab：
 
-新增文件：
+- **单词**：现有单词学习、听写、错题、Gist 同步；检索改为本地词典。
+- **课本**：课列表、语法表、纵向课页、七单位播放器、背诵、听写。
+
+听音 tab 已删除；播放器由 `book.js` 注入并常驻课本课页。
 
 | 文件 | 作用 |
 |---|---|
-| `docs/requirements/korean-review-app.md` | 本批需求 |
-| `docs/design/book-review-and-player.md` | 本设计 |
-| `import_book.py` | Excel/MP3 → 数据与音频生成脚本 |
-| `book_data.js` | 16 课正文、语法、音轨清单与体积/时长（生成物） |
-| `book.js` | 课本浏览、背诵、听写、播放器逻辑 |
-| `book.css` | 新增界面样式 |
-| `sw.js` | Service Worker：壳缓存与音频缓存优先 |
-| `manifest.webmanifest` | 可安装 PWA 声明 |
-| `icons/` | 主屏幕图标 |
-| `book_audio/` | 教材音频副本，按课命名（生成物） |
+| `import_book.py` | Excel/MP3 → `book_data.js`、`单词.csv`、`book_audio/` |
+| `generate_missing_sections.py` | 给 3 个无音轨板块生成 TTS 并挂回数据 |
+| `build.py` | 只输出 857 条首尔大词，延世只作补全源 |
+| `build_krdict_index.py` | 11 个词典 JSON → `krdict_index.json` |
+| `book.js` | 两 tab、课本、单词块、七单位、目录、跟随、文字模式 |
+| `book.css` | 课本、播放器、目录、文字模式样式 |
+| `krdict.js` | 本地词典检索与结果渲染 |
+| `krdict_index.json` | 54,416 条精简索引，约 9.55MB |
+| `sw.js` | 壳/教材音频/词典索引缓存 |
 
-`index.html` 只做少量接线：引入 `book.css`、`book_data.js`、`book.js`；底部导航与全部新视图由 `book.js` 注入。现有单词逻辑不改名、不改键。
+## 2. 数据
 
-为什么不把新逻辑并进 `index.html`：该文件已内联 2MB 单词数据，任何整档重写风险高；独立文件可以用 `node --check` 单独检查，也便于离线缓存版本化。
+### 2.1 正文
 
-## 2. 数据生成 `import_book.py`
-
-### 2.1 输入
-
-- `首尔大学韩国语1（总结 有音频）.xlsx`：使用「有音频」版，正文与音频锚点在同一次读取里取得。
-- 两个 MP3 目录：共 171 段。
-
-### 2.2 单词表
-
-读「单词表」工作表 A–E 列（序号、课时、单词、解释、词性），写入 `单词.csv`，列名与现有 `build.py` 约定一致。857 行。
-
-### 2.3 语法表
-
-读「语法表」A–H 列。A 列有值的行是一个知识点；A 列为空的后续行属于上一个知识点（一个知识点可含多个句型）。生成 `{no, lesson, point, type, content, usedFor, form, note}`。
-
-### 2.4 正文
-
-每课工作表按行读取：
-
-- A 列匹配 `^\d+\s*(课)?\s*[-–—]` 的行是板块标题，例如 `3-口语1`、`12课-语法和表达方式1`。
-- A 列形如 `1. 问候语` 的行是板块内的小标题（语法点）。
-- 中文/韩文列按第 2 行表头识别：有音频版是 C/D，纯文本版是 B/C；两者至少一个非空才是内容行。
-- 内容行保留所在板块与小标题，供页面分组。
-- 同一课重复出现的同名语法板块合并为一个，保留各自行范围（第 4 课的「语法和表达方式1」在口语 1 前后各出现一次）。
-- 音轨标签取锚点所在小标题；分组末尾且明显长于同段分句音轨的，视为整段音轨，显示在该板块最前。
-- 教材文件名按 Excel 行序固定；显示顺序不影响文件名，离线缓存不漂移。
-
-「读写」板块的 B/C 单元格本身含换行，按原文保留为多行文本。
-
-### 2.5 音频映射
-
-Excel 的内嵌音频是完整教材音轨（MP3 帧与教材文件逐帧一致），因此用帧哈希定位：
-
-1. 解析 171 个教材 MP3 的 MPEG 帧，记录每帧 MD5 → (文件, 帧序号)。
-2. 对每个内嵌音频取中段连续 60 帧，在索引中查找连续匹配，得到教材文件与起始帧。
-3. 内嵌音频的锚点行给出它所属板块，于是得到「课 + 板块 → 音轨」。
-
-映射结果（本轮实测）：
-
-- 有标注音轨 129 段：每课 8 段（语法 ×4、口语 ×2、听力 ×2），第 12 课 9 段（多一段口语续页）。
-- 未标注 42 段：预备/附录 10 段（1A 前 9 段 + 1B 第 1 段），每课末尾 2 段；第 12 课因多一段标注，仍为 2 段补充。
-- 未标注段按教材顺序归到相邻课：前一课已标注音轨之后、下一课已标注音轨之前的，归前一课，界面显示为「补充音频 1/2」。跨册的 1B 第 1 段归入「预备/附录」。
-
-每条音轨复制为 `book_audio/L{课:02d}_{序号:02d}.mp3`，序号按课内播放顺序（先标注段按行号，再补充段）。原始文件名保存在清单中，便于核对。
-
-### 2.6 输出
-
-- `book_data.js`：`window.BOOK_TEXT = { lessons, grammar, tracks }`，音轨含 `bytes` 与 `dur`，供下载管理使用。
-- `单词.csv`：857 行。
-- `book_audio/`：171 个 MP3。
-- 终端打印每课板块数、音轨数、未匹配数与总体积，作为可复核读数；有未匹配音轨时脚本以非零退出。
-
-## 3. 数据模型
+`book_data.js` 结构：
 
 ```text
 BOOK_TEXT = {
-  lessons: [{
-    n, title,
-    sections: [{ id, type, title, rows: [{ cn, ko }], trackSeq }]
-  }],
-  grammar: [{ no, lesson, point, type, content, usedFor, form, note }],
-  tracks: [{ lesson, seq, file, section, kind, label, original, bytes, dur }]
+  lessons: [{ n, title, sections: [{ id, type, title, rows, trackSeq }], wordCount }],
+  grammar: [{ no, lesson, point, patterns }],
+  tracks: [{ lesson, seq, file, section, si, kind, label, original, bytes, dur }]
 }
 ```
 
-`type` 取 `grammar | speaking | listening | reading`，由板块标题推断；`kind` 取 `grammar | speaking | listening | extra`。
+`type` 为 `grammar | speaking | listening | reading | extra`。  
+第 1/2/4 课各有两个 grammar；第 5 课 `L05_03` 归 speaking 1。  
+每课两个 extra 的标题为「发音 1 / 发音 2」。
 
-进度键：
+### 2.2 缺音频
 
-- `hangeul_book_progress_v1`：`{ "<lesson>:<section>:<row>": {seen, correct, wrong, lastReview} }`
-- `hangeul_book_wrong_v1`：`{ "<lesson>:<section>:<row>": {..., ko, cn, lesson, section, wrong, nextReview} }`
-- `hangeul_player_v1`：`{lesson, seq, time, rate, loop}`
+`generate_missing_sections.py` 读取 `book_data.js`：
 
-句子键使用行位置 + 韩文文本哈希，文本被修正时旧进度自然失效，不会记到别的句子上。
+- 找有正文、无 `trackSeq` 的 speaking/listening；
+- 用 macOS `say` 的韩语 voice 生成 m4a；
+- 写入 `book_audio/L{课:02d}_TTS{seq}.m4a`；
+- 把 track 挂回 section。
 
-## 4. 页面
+当前补齐 3 段：第 4 课口语 1、第 11 课听力 2、第 12 课听力 1。
 
-### 4.1 底部导航
+### 2.3 播放进度
 
-三个标签固定在底部：单词 / 课本 / 听音。切换只隐藏/显示视图，不销毁播放器，切到课本时音频可继续。
+`hangeul_player_v1` 保存：
 
-内容区底部预留 `96px + env(safe-area-inset-bottom)`；迷你条出现时改为 `150px + env(safe-area-inset-bottom)`；听音页固定播放条常驻时改为 `220px + env(safe-area-inset-bottom)`，避免最后一块内容被遮住。
+```text
+{ lesson, unit, item, time, rate, loop, follow, extra }
+```
 
-### 4.2 课本
+`unit` 0–6 对应七段；`extra` 记录发音单曲。旧 `seq` 记录不做精确恢复，按新单位从单词开始。
 
-课列表：16 个卡片，显示课号、标题、词数、下载状态。点入课详情。
+## 3. 两 tab
 
-课详情：顶部课标题；板块分段展示，每段头部有段名、音轨时长、播放按钮、背诵与听写入口；正文为中韩对照行。
+`book.js` 的 `showWords()` 只隐藏课本并显示现有 `home`；`showBookHome()` 显示课本首页。  
+`setTab()` 只切换两个按钮；播放器离开课本课页时隐藏，`miniBar` 在其他页面显示。
 
-有音轨时「▶」播放 `book_audio/` 对应 MP3；无音轨但有正文时「🔊 朗读」用系统 `ko-KR` TTS 读整段（只取 `kind:"text"` 的韩文行）。21 个无音轨板块（16 读写 + 3 口语 + 2 听力）用此回退；42 段未标注补充音频不强行映射。
+## 4. 课页
 
-语法标签页：按课筛选的 64 个语法知识点，显示知识点与用法。
+课页是纵向板块，不再有顶部 chips：
 
-### 4.3 背诵
+```text
+单词
+语法和表达方式 1
+口语 1
+语法和表达方式 2
+口语 2
+听力 1
+听力 2
+读写
+发音 1
+发音 2
+```
 
-全屏卡片：中文在上，韩文默认遮住；点「显示韩文」揭示；底部「没记住 / 记住了」推进。进度写入 `hangeul_book_progress_v1`，从某一段进入。
+每个 `.bk-unit` 有 `data-si` 和 `id="bk-sec-<lesson>-<si>"`，供跟随播放定位。  
+单词块有顺序、遍数、速度下拉；单词行可点播。
 
-### 4.4 句子听写
+## 5. 七单位与目录
 
-逐句模式：播放该句的系统语音合成（`ko-KR`），用户输入韩文；比对前去掉空格与标点；显示正确答案。答错写入句子错题。
+`unitsFor(n)` 按 grammar/speaking/listening 顺序构造 7 个单位：
 
-整段模式：播放该段教材音频，用户自写，点「显示原文」自评；自评结果同样记录。
+```text
+单词 / 语法1 / 口语1 / 语法2 / 口语2 / 听力1 / 听力2
+```
 
-### 4.5 听音
+`unitItems()` 把单位展开为音轨或单词队列：
 
-播放列表按课分组：语法和表达方式 1（整段音轨 → 语法点音轨 → 口语 1）→ 语法和表达方式 2（整段 → 语法点 → 口语 2）→ 听力 1 / 听力 2。没有音轨的口语/听力段显示「🔊 朗读」TTS 行；补充音频放在最后。
+- 单词单位取 `BOOKS[0].words` 按课过滤，顺序/倒序/随机；
+- 语法单位取 `section.trackSeq`，整段（若有）在前、语法点在后；
+- 口语/听力取各自 track；
+- 空音轨由 TTS 补齐，不空转。
 
-听音页底部固定播放条：进度、当前/总时长、播放/暂停、上一段/下一段、循环、倍速；当前段名与课次在条内。文章选择（课次 chips 与播放列表）在条上方；下载入口在页面上方下载卡。
+目录 `directoryItems()` 是扁平 10 项：七单位 + 读写 + 发音 1/2。  
+读写是 `kind:"reading"`，点击只滚动，不改变播放；发音是 `kind:"extra"`，单曲播放。
 
-播放条常驻，不随页面滚动隐藏；进入听音页即显示，离开听音页时隐藏。`body.has-playerbar` 预留 220px。
+## 6. 播放器
 
-当前音轨行右侧提供 ▾/▴ 下拉按钮，默认收起；`state.playerTextOpen` 在切段时保留。原文取音轨 `si` 对应的 `lesson.sections[si]`：若音轨 `label` 与板块内某个 `group` 归一化后相等，只显示该组，否则显示整段。补充音轨（`si = -1`）显示「本段是补充音频，没有对应课文」。不做句级时间戳。
+- 一个 `<audio>`，`preload="metadata"`。
+- `loadItem()` 设置当前 item 的 `srcs[0]`；单词失败时换 m4a；全部失败提示。
+- `ended` → `nextItem()`：单词按 `wordRepeat` 重复；单位结束按 loop 处理。
+- `nextUnit()` / `prevUnit()` 按七单位移动；上一首在 3 秒后先回开头。
+- `loop` 三档：`lesson` / `unit` / `off`。
+- `updatePlayerUI()` 更新标题、课次、单位、进度、倍速、循环、迷你条。
+- `MediaSession` 注册 play/pause/prev/next/seek。
 
-展开后音轨行与原文共用同一个强调色外框：行顶圆角、原文底圆角，中间不另起边框或外边距；行内保留小标题和实线分隔。
+播放条按参考图：
 
-展开区提供 韩文 / 中文 / 韩中 三档，`state.textMode` 存 `hangeul_book_text_v1`（`ko` / `cn` / `both`），默认 `both`；韩中档先渲染韩文再渲染中文，中文档把中文放大为主文字。该键只存本机，不进入 Gist 同步。
+```text
+循环 | 倍速 | 上一首 | 播放 | 下一首 | 目录
+```
 
-### 4.6 下载管理
+倍速在循环旁，原倍速位置改为目录按钮。
 
-每课一个下载按钮，显示 `未下载 / 下载中 n% / 已下载`。下载完成后可删除。页面顶部显示 `navigator.storage.estimate()` 的已用与配额。
+## 7. 跟随播放
 
-## 5. 播放器
+`P.follow` 默认 true。
 
-- 单个 `<audio>` 元素，`preload="metadata"`，由用户点击触发首次播放。
-- `ended` 事件推进到下一段；`timeupdate` 只更新界面，不驱动播放。
-- 复用同一个 audio 实例，切换时只改 `src`，不重建元素。
-- `navigator.mediaSession.metadata` 写入课次与段名；注册 `play / pause / previoustrack / nexttrack / seekto`；在 `play` / `pause` 事件里同步 `playbackState`。
-- 倍速通过 `audio.playbackRate` 设置，循环档为 0.5× / 0.75× / 1× / 1.25×。
-- 每约 1.5 秒与 `pause`、切后台时写入 `hangeul_player_v1`；重开时恢复上次位置（不自动播放）。
-- 外放音量不为 0；安卓省电策略可能终止后台进程，界面提示将 App 添加到主屏幕并允许后台活动。
+- `scrollTarget()` 返回当前单词块、板块块或语法分组；
+- 语法音轨的 `label` 与 `.bk-group` 文本归一化后匹配，滚到该组；
+- 只在 `loadItem()` 后调用 `scrollToCurrent()`，不在 `timeupdate`；
+- `userScrolled()` 监听 `touchmove` / `wheel`，把 `follow` 置 false；
+- `toggleFollow()` 恢复并滚到当前；
+- 目录打开时不滚；
+- `visibilitychange` 回到前台时同步。
 
-## 6. 离线
+## 8. 文字模式
 
-- `sw.js` 在 `install` 时缓存应用壳：`index.html`、`book_data.js`、`book.js`、`book.css`、`manifest.webmanifest`、两个图标。
-- 音频请求走缓存优先：命中 `book-audio-v1` 直接返回；未命中则走网络。
-- 「下载本课」用 `fetch` 逐段读取并 `cache.put`，以便显示进度；单段失败不写坏整课，记录失败数。
-- 下载前调用 `navigator.storage.persist()`；失败不阻塞下载，只在界面标注「系统可能回收缓存」。
-- 下载失败时保留已下载段数并提示；配额不足时提示删除其他课或清理浏览器空间。
-- 版本化缓存名；`activate` 时删除旧版本缓存，不动 `book-audio-v1`。
+三档 `ko / cn / both`，存 `hangeul_book_text_v1`。
 
-## 7. 云同步
+- `both`：`.ko` 在上、`.cn` 在下；中文 0.8rem、浅色。
+- `ko` / `cn`：单模式同用 1.02rem/1.55 行高；隐藏另一种。
+- `setTextMode()` 重新渲染后按当前段落滚动，不停止音频。
+- 只作用课文正文；目录、语法表、单词列表、播放器不受影响。
 
-现有 `packSyncData()` 增加 `bookProgress` 与 `bookWrong` 两个字段；`syncPull()` 在云端更新时间较新时恢复它们。旧版本客户端不认识这两个字段，会原样忽略，不影响单词进度。
+## 9. 语法表
 
-## 8. 关键决定与理由
+保留在课本首页，增加搜索输入：
 
-| 决定 | 理由 |
-|---|---|
-| 不切分教材音频 | 内嵌音频是整段音轨，没有句子级时间戳；强行切分会产生错位 |
-| 逐句听写用系统 TTS | 安卓 Chrome 通常自带韩语语音；不可用时退回整段音频 + 自评 |
-| 补充音频不硬贴名称 | Excel 没有标注，猜「课文/单词」会把错误内容教给用户 |
-| 独立 `book.js`/`book.css` | 避免重写 2MB 的 `index.html`；可单独做语法检查 |
-| 单词表换成 857 条 | 新表覆盖 16 课、修正旧 CSV 的错字与公式错误，并补齐第 14–16 课 |
-| 沿用 GitHub Pages + Gist | 用户已有部署与同步链路，不增加账号和后端 |
+- 过滤 `BOOK.grammar` 的编号、point、patterns 的 type/content/usedFor/form/note；
+- 与按课筛选组合；
+- 编号前置 `1-1` 徽标。
 
-## 9. 风险与缓解
+## 10. 单词与本地词典
 
-- **缓存被系统回收**：请求持久化；界面显示下载状态；提供一键重下的入口。缓存被清后在线仍可播放。
-- **后台被省电策略杀死**：提示将网页添加到主屏幕、允许后台活动；播放状态绑定 audio 事件，不依赖定时器。
-- **TTS 无韩语语音**：检测 `speechSynthesis` 与 `ko` 语音；不可用时自动切到整段模式。
-- **仓库体积**：新增约 120MB（源 MP3 119.3MB），GitHub Pages 仓库上限 1GB 内；单文件均小于 100MB。
-- **映射错位**：映射基于逐帧哈希，且生成时打印每课匹配数；未匹配为 0 才继续。
-- **旧进度丢失**：现有 localStorage 键不改名；857 词替换会移除 23 个旧词条（多为错字与公式错误），52 个词的课次按新表调整，对应进度或 Anki 卡片会按新键重建。
+`build.py` 只把 `snu` 放进 `BOOKS`；`yonsei_words.json` 仅用于 `enrich_snu()`。  
+`wrongbookBook` 只保留首尔大；旧延世错题在 `getWrongbookItems()` 过滤。
 
-## 10. 视觉主题
+`build_krdict_index.py` 从 11 个 JSON 提取：
 
-用户提供 8 组移动端配色参考（2026-12-06）。做成 App 内的「配色」选择器，默认奶油；用户点选后整套即时切换并记在 `hangeul_theme_v1`。
+```text
+word, pron, pos, zh[], def[], code
+```
 
-| # | 名称 | 参考图 | 页面底色 / 强调 / 主文字 |
-|---|---|---|---|
-| 0 | 奶油 | 1 | #F7F2E7 / #F0DA5A / #33342F |
-| 1 | 清爽 | 2 | #F2F4F2 / #50B56A / #222222 |
-| 2 | 青柠 | 3 | #F7F7F7 / #CDFE67 / #252726 |
-| 3 | 夜紫 | 4 | #070E18 / #6E3BFF / #FFC635 |
-| 4 | 莓果 | 5 | #F7F7FD / #FF9BB3 / #6353AC |
-| 5 | 复古 | 6 | #F3EDD1 / #E24B2A / #0F1616 |
-| 6 | 电紫 | 7 | #F6F1FF / #7850EE / #1F1244 |
-| 7 | 旅行 | 8 | #F9F2EF / #F98C53 / #3A2E2A |
+当前索引 54,416 条，中文覆盖 99.5%。  
+`krdict.js`：
 
-- `book.css` 顶部定义 `:root`（奶油）与 `html[data-theme="1"…"7"]` 的语义 token；业务 CSS 只引用 token，不再写死颜色。
-- `book.js` 的 `THEME_LIST` 提供名称与三色圆点；入口为页面右上角 38px 的 🎨 按钮（绝对定位，随内容滚动，不覆盖原文/模式按钮），点开 196px 的 8 色弹出层，选完自动收起；点选写入 `hangeul_theme_v1`，并同步 `<meta name="theme-color">`。
-- 播放器、迷你条与轻提示保留深色卡，形成参考图里的「深色设备卡」层次；其余页面跟随主题。
-- 对比度：正文/卡片文字 ≥ 11.24，主按钮/选中态 ≥ 5.02；清爽主题的播放键改用深绿图标，避免绿底白字 2.57 的低对比。
-- 390px 下课本/单词/听音/背诵/听写 `scrollWidth=390`；弹出层 4 列 × 2 行，切换后不刷新页面。
+- 首次搜索 `fetch("krdict_index.json")`；
+- 韩文匹配词/发音；中文匹配 `zh`；包含匹配；多条结果按 exact/prefix/contains 排序；
+- 结果显示中文对译、韩文释义、词典链接、CC BY-SA 署名。
+
+## 11. 缓存与下载
+
+- `sw.js` 壳缓存 `app-shell-v2`；`krdict.js` 进入壳。
+- `book-audio-v1` 保存教材音频、单词音频和 TTS。
+- `krdict-v1` 缓存词典索引；先读缓存、后台更新。
+- 下载按课 `audioUrlsForLesson()`：教材音轨 + 单词 mp3/m4a；删课删同一组。
+- `navigator.storage.persist()` 失败不阻塞；界面提示系统可能回收。
+
+## 12. 风险
+
+- **索引体积**：9.55MB 首次加载；SW 缓存后离线可用。
+- **中文覆盖**：3% 无中文对译。
+- **TTS 补缺**：3 段是预生成语音，不是教材原音；界面仍按普通音轨播放。
+- **旧进度**：拆分后旧 section 键不自动映射；旧键保留但不强行迁移。
+- **后台**：安卓省电策略仍可能终止；提示添加到主屏幕并允许后台活动。

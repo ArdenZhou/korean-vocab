@@ -158,22 +158,12 @@ def build(snu_words, yonsei_words):
         snu.append(w)
     books.append({"id": BOOK_SNU, "name": BOOK_NAMES[BOOK_SNU], "words": snu})
 
-    # 延世
-    yonsei = []
-    for i, w in enumerate(yonsei_words):
-        w["idx"] = i
-        w["id"] = word_id(w["word"])
-        w["book"] = BOOK_YONSEI
-        w["pron"] = pron_map.get(w["id"], "")
-        yonsei.append(w)
-    books.append({"id": BOOK_YONSEI, "name": BOOK_NAMES[BOOK_YONSEI], "words": yonsei})
-
+    # 延世词库只作为首尔大词源/英文的构建补全源，不再输出到 App。
     data_js = json.dumps(books, ensure_ascii=False, indent=2)
-    total = len(snu) + len(yonsei)
     words_js = (
-        "// 韩语单词数据 - 自动生成，支持多教材\n"
-        "// 首尔大学韩国语 %d 词 + 延世韩国语 %d 词 = 共 %d 词\n"
-        "window.BOOKS = %s;\n" % (len(snu), len(yonsei), total, data_js)
+        "// 韩语单词数据 - 自动生成\n"
+        "// 首尔大学韩国语 %d 词\n"
+        "window.BOOKS = %s;\n" % (len(snu), data_js)
     )
 
     with open(HTML_PATH, "r", encoding="utf-8") as f:
@@ -193,7 +183,7 @@ def build(snu_words, yonsei_words):
     with open(WORDSJS_PATH, "w", encoding="utf-8") as f:
         f.write(words_js)
 
-    return len(snu), len(yonsei)
+    return len(snu)
 
 
 def main():
@@ -208,7 +198,7 @@ def main():
 
     matched = enrich_snu(snu_words, yonsei_words)
 
-    snu_n, yonsei_n = build(snu_words, yonsei_words)
+    snu_n = build(snu_words, yonsei_words)
 
     from collections import Counter
     c = Counter(w["lesson"] for w in snu_words)
@@ -216,9 +206,6 @@ def main():
     print("   首尔大学韩国语：%d 个单词，%d 课" % (snu_n, len(c)))
     for k in sorted(c):
         print("       第 %d 课：%d 个" % (k, c[k]))
-    if yonsei_n:
-        yc = Counter((w["volume"], w["lesson"]) for w in yonsei_words)
-        print("   延世韩国语：%d 个单词，%d 册" % (yonsei_n, len(set(v for v, _ in yc))))
     print("   首尔大词表已补充词源：%d 个匹配上延世词库" % matched)
     print("\n刷新浏览器即可看到更新。")
 

@@ -1,14 +1,16 @@
 /* 韩语课本复习 —— Service Worker
  * 应用壳：网络优先，离线回退缓存；教材音频：缓存优先（按课下载写入）。
  */
-var SHELL_CACHE = "app-shell-v1";
+var SHELL_CACHE = "app-shell-v2";
 var AUDIO_CACHE = "book-audio-v1";
+var DICT_CACHE = "krdict-v1";
 var SHELL = [
   "./",
   "index.html",
   "book.css",
   "book_data.js",
   "book.js",
+  "krdict.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png"
@@ -26,7 +28,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== SHELL_CACHE && k !== AUDIO_CACHE) return caches.delete(k);
+        if (k !== SHELL_CACHE && k !== AUDIO_CACHE && k !== DICT_CACHE) return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -44,6 +46,22 @@ self.addEventListener("fetch", function (event) {
       caches.open(AUDIO_CACHE).then(function (cache) {
         return cache.match(req).then(function (hit) {
           return hit || fetch(req);
+        });
+      })
+    );
+    return;
+  }
+
+  // 本地词典索引：先读缓存，后台更新；首次请求后离线可查。
+  if (url.pathname.indexOf("/krdict_index.json") >= 0) {
+    event.respondWith(
+      caches.open(DICT_CACHE).then(function (cache) {
+        return cache.match(req).then(function (hit) {
+          var net = fetch(req).then(function (res) {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          }).catch(function () { return hit; });
+          return hit || net;
         });
       })
     );
