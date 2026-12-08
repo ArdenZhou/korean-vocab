@@ -72,15 +72,15 @@
         : "https://krdict.korean.go.kr/chn/dicSearch/search?mainSearchWord=" + encodeURIComponent(e.word || q);
       var zh = (e.zh || []).join("；");
       var def = (e.def || [])[0] || "";
-      var meta = [];
-      if (e.pos) meta.push(e.pos);
-      if (e.pron && e.pron !== e.word) meta.push("读音 " + e.pron);
+      var pos = e.pos || "—";
+      var pron = e.pron || "—";
       html += '<div class="search-item">' +
         '<div class="s-top"><span class="s-word">' + esc(e.word || "") + '</span>' +
         '<a class="s-loc" href="' + link + '" target="_blank" rel="noopener">词典 ↗</a></div>' +
-        (zh ? '<div class="s-explain">' + esc(zh) + '</div>' : '') +
-        (meta.length ? '<div class="s-meta">' + esc(meta.join(" · ")) + '</div>' : '') +
-        (def ? '<div class="s-note">' + esc(def) + '</div>' : '') +
+        '<div class="s-meta"><span class="s-lab">词性</span>' + esc(pos) +
+        ' · <span class="s-lab">实际读音</span>' + esc(pron) + '</div>' +
+        (zh ? '<div class="s-explain"><span class="s-lab">中文</span>' + esc(zh) + '</div>' : '') +
+        (def ? '<div class="s-note"><span class="s-lab">韩文释义</span>' + esc(def) + '</div>' : '') +
         '</div>';
     });
     html += '<div class="search-hint">' + esc(ATTRIBUTION) + '</div>';

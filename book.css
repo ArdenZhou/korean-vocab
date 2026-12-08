@@ -822,3 +822,65 @@ body.has-playerbar { padding-bottom: 180px; }
 }
 .dir-item.active { color: var(--accent); background: var(--accent-tint); border-radius: 6px; }
 .dir-tag { font-size: 0.65rem; color: var(--muted); }
+
+/* 检索框：足够高、圆角，和卡片留出呼吸 */
+#followBall {
+  position: fixed;
+  right: 14px;
+  bottom: calc(214px + env(safe-area-inset-bottom));
+  z-index: 130;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-primary);
+  padding: 10px 15px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+#followBall::before { content: "↓ "; }
+#followBall.hidden { display: none; }
+#followBall:active { transform: translateY(1px); }
+
+#searchInput,
+#bkGrammarSearch {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#searchInput::placeholder,
+#bkGrammarSearch::placeholder { color: var(--muted); opacity: 0.85; }
+#searchInput:focus,
+#bkGrammarSearch:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+#bkGrammarLesson {
+  min-height: 42px;
+  border-radius: 11px;
+  padding: 8px 10px;
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.search-item .s-lab {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 0.68rem;
+  margin-right: 4px;
+}

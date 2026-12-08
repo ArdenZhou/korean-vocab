@@ -30,6 +30,7 @@
     "口语 2", "听力 1", "听力 2"
   ];
   var CACHE_NAME = "book-audio-v1";
+  var lastWordScrollKey = "";
 
   function currentTheme() {
     var t = parseInt(document.documentElement.dataset.theme || "0", 10);
@@ -492,6 +493,7 @@
     bar.classList.toggle("hidden", !on);
     document.body.classList.toggle("has-playerbar", on);
     if (!on) closeDirectory();
+    updateFollowButton();
   }
   function updateMini() {
     var bar = $("miniBar");
@@ -552,9 +554,15 @@
   }
   function updateFollowButton() {
     var b = $("bkFollow");
-    if (!b) return;
-    b.textContent = P.follow ? "跟随播放" : "跟随已暂停 · 回到当前";
-    b.classList.toggle("paused", !P.follow);
+    var ball = $("followBall");
+    if (b) {
+      b.textContent = P.follow ? "跟随播放" : "跟随已暂停 · 回到当前";
+      b.classList.toggle("paused", !P.follow);
+    }
+    if (ball) {
+      var show = state.view === "bookLesson" && !P.follow;
+      ball.classList.toggle("hidden", !show);
+    }
   }
   function userScrolled() {
     if (autoScroll || !P.follow) return;
@@ -690,6 +698,7 @@
       html += sectionBlock(L.n, sec, si);
     });
     $("bkLessonContent").innerHTML = html;
+    lastWordScrollKey = "";
     renderTextModeButtons();
     updateFollowButton();
     updateDlButton();
@@ -711,9 +720,22 @@
       el.querySelectorAll(".bk-word-row").forEach(function (w) { w.classList.remove("current"); });
     });
     if (P.unit === 0 && !P.extra) {
-      var items = currentItems();
       var row = content.querySelector('.bk-word-row[data-wi="' + P.item + '"]');
-      if (row) row.classList.add("current");
+      if (row) {
+        row.classList.add("current");
+        var list = content.querySelector("#bk-word-unit .bk-word-list");
+        var wk = P.lesson + ":" + P.item;
+        if (list && lastWordScrollKey !== wk) {
+          lastWordScrollKey = wk;
+          var rr = row.getBoundingClientRect();
+          var lr = list.getBoundingClientRect();
+          var top = rr.top - lr.top + list.scrollTop;
+          var target = top - (list.clientHeight - rr.height) / 2;
+          var max = list.scrollHeight - list.clientHeight;
+          if (list.scrollTo) list.scrollTo({ top: Math.max(0, Math.min(max, target)), behavior: "smooth" });
+          else list.scrollTop = Math.max(0, Math.min(max, target));
+        }
+      }
     }
     var item = currentItem();
     if (item && item.track && item.track.label) {
@@ -821,6 +843,14 @@
         '<button id="plList" class="pb-opt">目录</button>' +
       '</div>';
     document.body.appendChild(bar);
+
+    var followBall = document.createElement("button");
+    followBall.id = "followBall";
+    followBall.type = "button";
+    followBall.className = "hidden";
+    followBall.textContent = "回到当前";
+    followBall.setAttribute("aria-label", "跟随播放已暂停，回到当前音频");
+    document.body.appendChild(followBall);
 
     var sheet = document.createElement("div");
     sheet.id = "dirSheet";
@@ -1486,6 +1516,7 @@
       if (b) setTextMode(b.dataset.mode);
     });
     $("bkFollow").addEventListener("click", toggleFollow);
+    $("followBall").addEventListener("click", toggleFollow);
     $("bkDlLesson").addEventListener("click", function () {
       var d = dlState[state.lesson];
       if (d && d.full) deleteLesson(state.lesson); else downloadLesson(state.lesson);
