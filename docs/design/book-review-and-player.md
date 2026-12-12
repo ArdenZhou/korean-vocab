@@ -85,6 +85,12 @@ BOOK_TEXT = {
 每个 `.bk-unit` 有 `data-si` 和 `id="bk-sec-<lesson>-<si>"`，供跟随播放定位。  
 单词块有顺序、遍数、速度下拉；单词行可点播。
 
+单词块自身另有韩文 / 中文 / 韩中三档：
+
+- 状态 `state.wordTextMode`，存 `hangeul_book_word_text_v1`。
+- `.bk-word-list` 加 `word-mode-ko|cn|both`；单模式用两列并隐藏另一列。
+- 切换时只改列表 class 和按钮状态，不重渲染、不打断播放；与正文 `state.textMode` 独立。
+
 ## 5. 七单位与目录
 
 `unitsFor(n)` 按 grammar/speaking/listening 顺序构造 7 个单位：

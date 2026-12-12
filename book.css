@@ -775,7 +775,20 @@ body.book-mode > h1 { display: none; }
 .bk-word-unit .bk-sec-head { align-items: center; }
 .bk-word-settings { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .bk-word-settings select { flex: 1; min-width: 80px; font-size: 0.75rem; padding: 5px; }
+.bk-word-modes {
+  display: flex; gap: 4px; margin: 8px 0 2px; padding: 3px;
+  background: var(--field); border-radius: 9px;
+}
+.bk-word-modes button {
+  flex: 1; border: 0; border-radius: 6px; background: transparent;
+  color: var(--muted); font: inherit; font-size: 0.75rem; padding: 6px 8px; cursor: pointer;
+}
+.bk-word-modes button.active { background: var(--primary); color: var(--on-primary); }
 .bk-word-list { max-height: 280px; overflow: auto; border-top: 1px solid var(--line); }
+.bk-word-list.word-mode-ko .bk-word-row,
+.bk-word-list.word-mode-cn .bk-word-row { grid-template-columns: 22px minmax(0, 1fr); }
+.bk-word-list.word-mode-ko .bk-word-explain,
+.bk-word-list.word-mode-cn .bk-word-ko { display: none; }
 .bk-word-row {
   display: grid; grid-template-columns: 22px minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 5px; align-items: baseline; padding: 6px 2px; border-bottom: 1px solid var(--line);

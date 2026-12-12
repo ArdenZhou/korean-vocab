@@ -127,6 +127,7 @@
     grammarLesson: 0,
     grammarQuery: "",
     textMode: readTextMode(),
+    wordTextMode: readWordTextMode(),
     wordOrder: "seq",
     wordRepeat: 1,
     wordQueue: null,
@@ -164,6 +165,14 @@
   }
   function saveTextMode() {
     try { localStorage.setItem(LS_TEXT, state.textMode); } catch (e) {}
+  }
+  function readWordTextMode() {
+    var v = null;
+    try { v = localStorage.getItem("hangeul_book_word_text_v1"); } catch (e) {}
+    return (v === "ko" || v === "cn" || v === "both") ? v : "both";
+  }
+  function saveWordTextMode() {
+    try { localStorage.setItem("hangeul_book_word_text_v1", state.wordTextMode); } catch (e) {}
   }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -698,7 +707,12 @@
       '<select id="bkWordSpeed" aria-label="语速">' +
         [0.5,0.75,1,1.25].map(function (x) { return '<option value="' + x + '"' + (P.rate === x ? " selected" : "") + ">" + x + "×</option>"; }).join("") +
       "</select></div>";
-    html += '<div class="bk-word-list">';
+    html += '<div class="bk-word-modes" id="bkWordModes">' +
+      '<button type="button" data-word-mode="ko"' + (state.wordTextMode === "ko" ? ' class="active"' : "") + ">韩文</button>" +
+      '<button type="button" data-word-mode="cn"' + (state.wordTextMode === "cn" ? ' class="active"' : "") + ">中文</button>" +
+      '<button type="button" data-word-mode="both"' + (state.wordTextMode === "both" ? ' class="active"' : "") + ">韩中</button>" +
+      "</div>";
+    html += '<div class="bk-word-list word-mode-' + state.wordTextMode + '">';
     ensureWordQueue(n).forEach(function (x, i) {
       var w = x.w;
       html += '<div class="bk-word-row" data-wi="' + i + '">' +
@@ -1602,6 +1616,20 @@
       }
     });
     $("bkLessonContent").addEventListener("click", function (e) {
+      var modeBtn = e.target.closest("[data-word-mode]");
+      if (modeBtn) {
+        var mode = modeBtn.dataset.wordMode;
+        if (["ko", "cn", "both"].indexOf(mode) < 0) return;
+        state.wordTextMode = mode;
+        saveWordTextMode();
+        var list = $("bkLessonContent").querySelector(".bk-word-list");
+        if (list) list.className = "bk-word-list word-mode-" + mode;
+        var modes = $("bkLessonContent").querySelector("#bkWordModes");
+        if (modes) modes.querySelectorAll("button").forEach(function (x) {
+          x.classList.toggle("active", x.dataset.wordMode === mode);
+        });
+        return;
+      }
       var row = e.target.closest(".bk-word-row");
       if (row && !e.target.closest("[data-action]")) {
         playUnit(state.lesson, 0, parseInt(row.dataset.wi, 10), true);
